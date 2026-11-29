@@ -19,9 +19,10 @@
 - **二元權重（原始設定）**：食譜 ID 與每個保留食材的權重都是 1。整列總權重為 $n_i + 1$。
 - **L1 Normalization（`--normalize`）**：將整列除以 $n_i + 1$，使總權重等於 1。食譜 ID 和每個保留食材的權重都是 $1/(n_i+1)$，因此食材越多，ID 的權重越低。
 
-  $$
-  \mathbf q_i = \frac{1}{n_i+1}\left(\mathbf e_{ID}+\sum_{j=1}^{n_i}\mathbf e_j\right)
-  $$ 
+$$
+\mathbf{q}_i = \frac{1}{n_i+1}
+\left(\mathbf{e}_{ID}+\sum_{j=1}^{n_i}\mathbf{e}_j\right)
+$$
 
 - **Group-wise Normalization（`--group-alpha 1`）**：固定食譜 ID 權重為 1，將食材群組的總權重 $\alpha$ 平均分給保留的食材。本次固定 $\alpha=1$，所以有食材的食譜，其 ID 和食材群組的總權重各為 1。
 
