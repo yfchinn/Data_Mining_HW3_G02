@@ -26,9 +26,9 @@ $$
 
 - **Group-wise Normalization（`--group-alpha 1`）**：固定食譜 ID 權重為 1，將食材群組的總權重 $\alpha$ 平均分給保留的食材。本次固定 $\alpha=1$，所以有食材的食譜，其 ID 和食材群組的總權重各為 1。
 
-  $$
-  \mathbf q_i = \mathbf e_{ID}+\frac{\alpha}{n_i}\sum_{j=1}^{n_i}\mathbf e_j \quad (n_i>0)
-  $$
+$$
+\mathbf q_i = \mathbf e_{ID}+\frac{\alpha}{n_i}\sum_{j=1}^{n_i}\mathbf e_j \quad (n_i>0)
+$$
 
 若 $n_i=0$，三種設定都只保留權重為 1 的食譜 ID。L1 與 Group-wise 使用相同的特徵維度與模型參數量。下方的整體與 Long-tail 表格是原始二元設定的結果。各種權重的驗證、測試及 Long-tail 比較另見完整報告。[特徵權重比較報告](feature_weight_results.md)
 
