@@ -1,0 +1,109 @@
+{
+  "tag": "item2_standardized_seed42",
+  "config": {
+    "data_dir": "/Users/linda/Desktop/DataMining/Data_Mining_HW3_G02/data/processed_sec4_item2",
+    "variant": "standardized",
+    "tag": "item2_standardized_seed42",
+    "out_dir": "/Users/linda/Desktop/DataMining/Data_Mining_HW3_G02/outputs/lightfm_three_item2",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.05,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "max_epochs": 50,
+    "eval_every": 5,
+    "patience": 2,
+    "threads": 4,
+    "seed": 42
+  },
+  "data": {
+    "users": 19347,
+    "items": 110021,
+    "train_interactions": 662241,
+    "valid_users": 19347,
+    "candidates_per_user": 101,
+    "n_item_features": 114443
+  },
+  "best_epoch": 15,
+  "valid": {
+    "HR@10": 0.4778,
+    "NDCG@10": 0.3173,
+    "MRR": 0.2852,
+    "n": 19347,
+    "Coverage@10": 0.5884
+  },
+  "valid_by_item_popularity": {
+    "0 (unseen)": {
+      "HR@10": 0.0,
+      "NDCG@10": 0.0,
+      "MRR": 0.0195,
+      "n": 129
+    },
+    "1-2": {
+      "HR@10": 0.0664,
+      "NDCG@10": 0.0274,
+      "MRR": 0.039,
+      "n": 3240
+    },
+    "3-5": {
+      "HR@10": 0.1591,
+      "NDCG@10": 0.0687,
+      "MRR": 0.0677,
+      "n": 2684
+    },
+    "6-20": {
+      "HR@10": 0.3681,
+      "NDCG@10": 0.1878,
+      "MRR": 0.157,
+      "n": 5145
+    },
+    "21+": {
+      "HR@10": 0.8232,
+      "NDCG@10": 0.6013,
+      "MRR": 0.5398,
+      "n": 8149
+    }
+  },
+  "cost": {
+    "train_seconds_total": 87.4,
+    "inference_ms_per_user": 0.042
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.4674,
+      "NDCG@10": 0.3062,
+      "MRR": 0.2742,
+      "n": 19347
+    },
+    {
+      "epoch": 10,
+      "HR@10": 0.477,
+      "NDCG@10": 0.3163,
+      "MRR": 0.2841,
+      "n": 19347
+    },
+    {
+      "epoch": 15,
+      "HR@10": 0.4778,
+      "NDCG@10": 0.3173,
+      "MRR": 0.2852,
+      "n": 19347
+    },
+    {
+      "epoch": 20,
+      "HR@10": 0.4782,
+      "NDCG@10": 0.3161,
+      "MRR": 0.2835,
+      "n": 19347
+    },
+    {
+      "epoch": 25,
+      "HR@10": 0.4773,
+      "NDCG@10": 0.3159,
+      "MRR": 0.2836,
+      "n": 19347
+    }
+  ]
+}

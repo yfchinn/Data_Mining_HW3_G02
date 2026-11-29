@@ -1,0 +1,41 @@
+{
+  "raw": {
+    "mode": "raw",
+    "n_items": 110021,
+    "n_ingredients_before_frequency_filter": 11432,
+    "n_ingredients_after_frequency_filter": 5657,
+    "n_empty_after_filter": 2,
+    "n_mapping_hits": 0,
+    "n_mapping_misses": 0,
+    "matrix_shape": [
+      110021,
+      115678
+    ],
+    "nnz": 1076501,
+    "min_ingredient_frequency": 5
+  },
+  "standardized": {
+    "mode": "standardized",
+    "n_items": 110021,
+    "n_ingredients_before_frequency_filter": 8612,
+    "n_ingredients_after_frequency_filter": 4422,
+    "n_empty_after_filter": 0,
+    "n_mapping_hits": 975555,
+    "n_mapping_misses": 1423,
+    "matrix_shape": [
+      110021,
+      114443
+    ],
+    "nnz": 1077637,
+    "min_ingredient_frequency": 5
+  },
+  "ingredient_map": {
+    "source": "/Users/linda/Desktop/DataMining/Data_Mining_HW3_G02/data/ingr_map.pkl",
+    "entries": 11658,
+    "conflicting_keys": 0
+  },
+  "comparison": {
+    "changed_vocabulary": true,
+    "changed_feature_matrix_size": true
+  }
+}
