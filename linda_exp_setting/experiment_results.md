@@ -21,7 +21,7 @@
 
   $$
   \mathbf q_i = \frac{1}{n_i+1}\left(\mathbf e_{ID}+\sum_{j=1}^{n_i}\mathbf e_j\right)
-  $$
+  $$ 
 
 - **Group-wise Normalization（`--group-alpha 1`）**：固定食譜 ID 權重為 1，將食材群組的總權重 $\alpha$ 平均分給保留的食材。本次固定 $\alpha=1$，所以有食材的食譜，其 ID 和食材群組的總權重各為 1。
 
