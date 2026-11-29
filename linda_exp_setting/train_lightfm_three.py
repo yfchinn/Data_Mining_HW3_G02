@@ -1,7 +1,7 @@
 """
 LightFM 訓練 + validation 評估（HW3 G02，§5 Method / §6 Experimental Setup）
 
-只在 validation set 上評估；test set 等所有設定定案後再另外跑一次。
+用 validation set 選最佳 epoch；指定 --evaluate-test 時再用該模型評估 test set。
 
 用法（在 repo 根目錄執行）：
   # 主方法：食譜 ID + 食材
@@ -126,6 +126,7 @@ def main():
     ap.add_argument("--patience", type=int, default=2, help="連續幾次評估沒進步就停止")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--evaluate-test", action="store_true", help="用 validation 選出的模型評估測試集")
     args = ap.parse_args()
 
     from lightfm import LightFM  # 放在這裡，沒裝 lightfm 時 --help 仍可用
@@ -190,6 +191,22 @@ def main():
                  "inference_ms_per_user": round(infer_sec / len(v_users) * 1000, 3)},
         "history": history,
     }
+    if args.evaluate_test:
+        test_users, test_cands = load_candidates(args.data_dir / "test_negatives.jsonl")
+        assert len(test_cands) and test_cands.shape[1] == 101, "Expected 1 positive + 100 negative candidates per test user"
+        assert test_cands.max() < n_items and test_cands.min() >= 0
+        assert test_users.max() < n_users and test_users.min() >= 0
+        test_scores = score_candidates(model, test_users, test_cands, X, args.threads)
+        test_ranks = positive_ranks(test_scores)
+        result["test"] = {
+            **summarize(test_ranks),
+            f"Coverage@{K}": topk_coverage(test_scores, test_cands, n_items),
+        }
+        result["test_by_item_popularity"] = slice_by_popularity(
+            test_ranks, test_cands[:, 0], train_pop
+        )
+        print(f"[{tag}] test at epoch {best['epoch']}: {result['test']}")
+
     with open(args.out_dir / f"{tag}.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
     pd.DataFrame({"u": v_users, "pos_i": v_cands[:, 0], "rank": ranks,

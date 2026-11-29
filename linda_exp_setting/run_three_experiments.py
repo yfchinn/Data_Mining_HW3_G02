@@ -1,6 +1,6 @@
 """Run B1 ID-only, B2 raw ingredients, and Main standardized ingredients on (5,2)-core.
 
-By design ONLY validation is evaluated. No test peeking; same split/candidates/seeds.
+Select epochs on validation and optionally evaluate the held-out test split.
 Default data and output paths are relative to the repository root.
 """
 import argparse
@@ -27,6 +27,7 @@ def check_file(p):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--skip-prep',action='store_true')
+    ap.add_argument('--evaluate-test', action='store_true', help='Evaluate the validation-selected models on the test split')
     ap.add_argument('--raw-dir',type=Path,default=REPO_ROOT/'data')
     ap.add_argument('--clean-dir',type=Path,default=REPO_ROOT/'data/processed_item2')
     ap.add_argument('--split-dir',type=Path,default=REPO_ROOT/'data/processed_sec4_item2')
@@ -57,11 +58,16 @@ def main():
               args.split_dir/'id_maps.json',args.split_dir/'valid_negatives.jsonl'):
         check_file(p)
     check_file(args.raw_dir/'ingr_map.pkl')
+    if args.evaluate_test:
+        check_file(args.split_dir/'test_negatives.jsonl')
     run([py,EXPERIMENT_DIR/'build_ingredient_features.py','--clean-dir',args.clean_dir,
          '--split-dir',args.split_dir,'--map-file',args.raw_dir/'ingr_map.pkl',
          '--min-ingr-freq',args.min_ingr_freq])
     args.out_dir.mkdir(parents=True,exist_ok=True)
     rows=[]
+    test_rows = []
+    popularity_rows = []
+    splits = ('valid', 'test') if args.evaluate_test else ('valid',)
     for seed in args.seeds:
         for variant in ('id_only','raw','standardized'):
             tag=f'item2_{variant}_seed{seed}'
@@ -71,18 +77,48 @@ def main():
                  '--patience',args.patience,'--threads',args.threads,
                  '--no-components',args.no_components,'--learning-rate',args.learning_rate]
             if args.normalize:cmd.append('--normalize')
+            if args.evaluate_test:
+                cmd.append('--evaluate-test')
             run(cmd)
             result=json.loads((args.out_dir/f'{tag}.json').read_text())
+            for split in splits:
+                for bucket, metrics in result[f'{split}_by_item_popularity'].items():
+                    popularity_rows.append({
+                        'split': split, 'variant': variant, 'seed': seed,
+                        'best_epoch': result['best_epoch'], 'train_interactions': bucket,
+                        **metrics,
+                    })
             rows.append({'variant':variant,'seed':seed,'best_epoch':result['best_epoch'],
                          **result['valid'],'train_sec':result['cost']['train_seconds_total'],
                          **{f'NDCG@10[pop={k}]':v['NDCG@10'] for k,v in result['valid_by_item_popularity'].items()}})
             pd.DataFrame(rows).to_csv(args.out_dir/'compare_item2_three_methods.csv',index=False)
+            if args.evaluate_test:
+                test_rows.append({
+                    'variant': variant, 'seed': seed, 'best_epoch': result['best_epoch'],
+                    **result['test'],
+                })
     df=pd.DataFrame(rows)
-    print('\n=== (5,2)-core VALIDATION (test untouched) ===')
+    print('\n=== (5,2)-core VALIDATION ===')
     print(df.to_string(index=False))
     if len(args.seeds)>1:
         summary=df.groupby('variant').agg({k:['mean','std'] for k in ('HR@10','NDCG@10','MRR','Coverage@10')})
         summary.to_csv(args.out_dir/'compare_item2_mean_std.csv')
         print(summary)
+    if test_rows:
+        test_df = pd.DataFrame(test_rows)
+        test_df.to_csv(args.out_dir/'compare_item2_three_methods_test.csv', index=False)
+        columns = test_df.columns
+        overall = pd.concat([
+            df[columns].assign(split='valid'),
+            test_df.assign(split='test'),
+        ], ignore_index=True)
+        overall[['split', *columns]].to_csv(
+            args.out_dir/'compare_item2_three_methods_valid_test.csv', index=False
+        )
+        print('\n=== (5,2)-core TEST (epochs selected on validation) ===')
+        print(test_df.to_string(index=False))
+    pd.DataFrame(popularity_rows).to_csv(
+        args.out_dir/'compare_item2_long_tail.csv', index=False
+    )
 
 if __name__=='__main__': main()
