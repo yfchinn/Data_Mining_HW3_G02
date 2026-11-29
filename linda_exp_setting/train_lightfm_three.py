@@ -46,11 +46,20 @@ def load_data(d: Path, variant: str):
     return train, inter, item_feat, n_users, n_items
 
 
-def build_item_features(item_feat, variant: str, normalize: bool):
+def build_item_features(item_feat, variant: str, normalize: bool, group_alpha: float | None = None):
     """full = [ID | 食材]；id_only = None（LightFM 會自動用 identity，等於純 MF）"""
     if variant == "id_only":
         return None
     X = item_feat.astype(np.float32)
+    if group_alpha is not None:
+        n_items = X.shape[0]
+        item_ids = X[:, :n_items]
+        ingredients = X[:, n_items:].tocsr()
+        counts = np.diff(ingredients.indptr)
+        scales = group_alpha / np.maximum(counts, 1)
+        ingredients.data *= np.repeat(scales, counts)
+        ingredients.eliminate_zeros()
+        return sp.hstack((item_ids, ingredients), format="csr", dtype=np.float32)
     if normalize:  # 每列總和 = 1（LightFM 官方 Dataset 的預設做法）
         row_sum = np.asarray(X.sum(axis=1)).ravel()
         row_sum[row_sum == 0] = 1.0
@@ -120,7 +129,9 @@ def main():
     ap.add_argument("--learning-rate", type=float, default=0.05)
     ap.add_argument("--item-alpha", type=float, default=0.0)
     ap.add_argument("--user-alpha", type=float, default=0.0)
-    ap.add_argument("--normalize", action="store_true", help="特徵每列正規化成總和 1")
+    weights = ap.add_mutually_exclusive_group()
+    weights.add_argument("--normalize", action="store_true", help="特徵每列正規化成總和 1")
+    weights.add_argument("--group-alpha", type=float, help="ID 權重固定為 1，每道食譜的食材總權重為 alpha")
     ap.add_argument("--max-epochs", type=int, default=50)
     ap.add_argument("--eval-every", type=int, default=5)
     ap.add_argument("--patience", type=int, default=2, help="連續幾次評估沒進步就停止")
@@ -128,6 +139,8 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--evaluate-test", action="store_true", help="用 validation 選出的模型評估測試集")
     args = ap.parse_args()
+    if args.group_alpha is not None and (not np.isfinite(args.group_alpha) or args.group_alpha < 0):
+        ap.error("--group-alpha must be finite and non-negative")
 
     from lightfm import LightFM  # 放在這裡，沒裝 lightfm 時 --help 仍可用
 
@@ -135,7 +148,7 @@ def main():
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     train, inter, item_feat_raw, n_users, n_items = load_data(args.data_dir, args.variant)
-    X = build_item_features(item_feat_raw, args.variant, args.normalize)
+    X = build_item_features(item_feat_raw, args.variant, args.normalize, args.group_alpha)
     v_users, v_cands = load_candidates(args.data_dir / "valid_negatives.jsonl")
     assert len(v_cands) and v_cands.shape[1] == 101, "Expected 1 positive + 100 shared negative candidates per validation user"
     assert v_cands.max() < n_items and v_cands.min() >= 0

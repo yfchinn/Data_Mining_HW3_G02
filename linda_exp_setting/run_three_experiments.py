@@ -5,6 +5,7 @@ Default data and output paths are relative to the repository root.
 """
 import argparse
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -31,7 +32,7 @@ def main():
     ap.add_argument('--raw-dir',type=Path,default=REPO_ROOT/'data')
     ap.add_argument('--clean-dir',type=Path,default=REPO_ROOT/'data/processed_item2')
     ap.add_argument('--split-dir',type=Path,default=REPO_ROOT/'data/processed_sec4_item2')
-    ap.add_argument('--out-dir',type=Path,default=REPO_ROOT/'outputs/lightfm_three_item2')
+    ap.add_argument('--out-dir', type=Path)
     ap.add_argument('--min-ingr-freq',type=int,default=5)
     ap.add_argument('--seeds',type=int,nargs='+',default=[42])
     ap.add_argument('--max-epochs',type=int,default=50)
@@ -41,8 +42,19 @@ def main():
     ap.add_argument('--no-components',type=int,default=64)
     ap.add_argument('--learning-rate',type=float,default=.05)
     ap.add_argument('--loss',default='warp')
-    ap.add_argument('--normalize',action='store_true')
+    weights = ap.add_mutually_exclusive_group()
+    weights.add_argument('--normalize', action='store_true', help='Use L1 normalization')
+    weights.add_argument('--group-alpha', type=float, help='Use group-wise normalization with this ingredient weight')
     args=ap.parse_args()
+    if args.group_alpha is not None and (not math.isfinite(args.group_alpha) or args.group_alpha < 0):
+        ap.error('--group-alpha must be finite and non-negative')
+    if args.out_dir is None:
+        suffix = ''
+        if args.normalize:
+            suffix = '_l1'
+        elif args.group_alpha is not None:
+            suffix = f'_group_alpha{args.group_alpha}'
+        args.out_dir = REPO_ROOT/'outputs'/f'lightfm_three_item2{suffix}'
     py=sys.executable
     if not args.skip_prep:
         check_file(args.raw_dir/'RAW_recipes.csv')
@@ -77,6 +89,8 @@ def main():
                  '--patience',args.patience,'--threads',args.threads,
                  '--no-components',args.no_components,'--learning-rate',args.learning_rate]
             if args.normalize:cmd.append('--normalize')
+            if args.group_alpha is not None:
+                cmd.extend(['--group-alpha', args.group_alpha])
             if args.evaluate_test:
                 cmd.append('--evaluate-test')
             run(cmd)
