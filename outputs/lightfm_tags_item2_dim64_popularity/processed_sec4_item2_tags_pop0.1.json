@@ -1,0 +1,99 @@
+{
+  "tag": "processed_sec4_item2_tags_pop0.1",
+  "config": {
+    "data_dir": "data/processed_sec4_item2",
+    "variant": "tags",
+    "user_profile": null,
+    "tag": null,
+    "out_dir": "outputs/lightfm_tags_item2_dim64_popularity",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.05,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "group_alpha": 1.0,
+    "max_epochs": 10,
+    "eval_every": 5,
+    "patience": 2,
+    "threads": 1,
+    "seed": 42,
+    "popularity_weight": 0.1,
+    "evaluate_test": false
+  },
+  "data": {
+    "users": 19347,
+    "items": 110021,
+    "train_interactions": 662241,
+    "valid_users": 19347,
+    "candidates_per_user": 101,
+    "n_item_features": 110503
+  },
+  "best_epoch": 10,
+  "valid": {
+    "HR@10": 0.5632,
+    "NDCG@10": 0.3858,
+    "MRR": 0.3457,
+    "n": 19347,
+    "Coverage@10": 0.4033
+  },
+  "valid_by_item_popularity": {
+    "0 (unseen)": {
+      "HR@10": 0.0,
+      "NDCG@10": 0.0,
+      "MRR": 0.014,
+      "n": 129
+    },
+    "1-2": {
+      "HR@10": 0.0259,
+      "NDCG@10": 0.0095,
+      "MRR": 0.0274,
+      "n": 3240
+    },
+    "3-5": {
+      "HR@10": 0.1475,
+      "NDCG@10": 0.0591,
+      "MRR": 0.0634,
+      "n": 2684
+    },
+    "6-20": {
+      "HR@10": 0.5277,
+      "NDCG@10": 0.2462,
+      "MRR": 0.1837,
+      "n": 5145
+    },
+    "21+": {
+      "HR@10": 0.9451,
+      "NDCG@10": 0.7371,
+      "MRR": 0.6727,
+      "n": 8149
+    }
+  },
+  "cost": {
+    "train_seconds_total": 143.8,
+    "inference_ms_per_user": 0.055
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.5472,
+      "NDCG@10": 0.3727,
+      "MRR": 0.334,
+      "n": 19347
+    },
+    {
+      "epoch": 10,
+      "HR@10": 0.549,
+      "NDCG@10": 0.3739,
+      "MRR": 0.3353,
+      "n": 19347
+    }
+  ],
+  "valid_lightfm_only": {
+    "epoch": 10,
+    "HR@10": 0.549,
+    "NDCG@10": 0.3739,
+    "MRR": 0.3353,
+    "n": 19347
+  }
+}

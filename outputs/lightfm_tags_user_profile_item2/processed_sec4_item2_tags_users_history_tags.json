@@ -1,0 +1,106 @@
+{
+  "tag": "processed_sec4_item2_tags_users_history_tags",
+  "config": {
+    "data_dir": "data/processed_sec4_item2",
+    "variant": "tags",
+    "user_profile": "history_tags",
+    "tag": null,
+    "out_dir": "outputs/lightfm_tags_user_profile_item2",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.05,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "group_alpha": 1.0,
+    "max_epochs": 50,
+    "eval_every": 5,
+    "patience": 2,
+    "threads": 1,
+    "seed": 42,
+    "evaluate_test": false
+  },
+  "data": {
+    "users": 19347,
+    "items": 110021,
+    "train_interactions": 336321,
+    "valid_users": 19347,
+    "candidates_per_user": 101,
+    "n_item_features": 110503,
+    "profile_interactions": 325920,
+    "n_user_features": 19829
+  },
+  "best_epoch": 5,
+  "valid": {
+    "HR@10": 0.5407,
+    "NDCG@10": 0.3664,
+    "MRR": 0.328,
+    "n": 19347,
+    "Coverage@10": 0.376
+  },
+  "valid_by_item_popularity": {
+    "0 (unseen)": {
+      "HR@10": 0.0019,
+      "NDCG@10": 0.0006,
+      "MRR": 0.0148,
+      "n": 1573
+    },
+    "1-2": {
+      "HR@10": 0.0834,
+      "NDCG@10": 0.0329,
+      "MRR": 0.0458,
+      "n": 4113
+    },
+    "3-5": {
+      "HR@10": 0.3191,
+      "NDCG@10": 0.1343,
+      "MRR": 0.1112,
+      "n": 3024
+    },
+    "6-20": {
+      "HR@10": 0.7374,
+      "NDCG@10": 0.3982,
+      "MRR": 0.3067,
+      "n": 4908
+    },
+    "21+": {
+      "HR@10": 0.9654,
+      "NDCG@10": 0.8017,
+      "MRR": 0.7494,
+      "n": 5729
+    }
+  },
+  "cost": {
+    "train_seconds_total": 394.6,
+    "inference_ms_per_user": 0.131
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.5407,
+      "NDCG@10": 0.3664,
+      "MRR": 0.328,
+      "n": 19347
+    },
+    {
+      "epoch": 10,
+      "HR@10": 0.5327,
+      "NDCG@10": 0.36,
+      "MRR": 0.3225,
+      "n": 19347
+    },
+    {
+      "epoch": 15,
+      "HR@10": 0.5188,
+      "NDCG@10": 0.3503,
+      "MRR": 0.3146,
+      "n": 19347
+    }
+  ],
+  "valid_history_1_to_2": {
+    "HR@10": 0.5301,
+    "NDCG@10": 0.3631,
+    "MRR": 0.3271,
+    "n": 6578
+  }
+}

@@ -1,0 +1,143 @@
+# Data Mining HW3 G02 · Food.com 食譜推薦
+
+根據使用者過去給高分的食譜，預測下一道可能喜歡的食譜。比較 LightFM 的食材、標籤與食譜數值特徵，也測試用喜好歷史的標籤表示使用者。MostPop 衡量只按熱門度推薦的表現。
+
+## 資料與評估
+
+資料來自 [Food.com Recipes and Interactions](https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions)。`data/RAW_recipes.csv` 包含食材、標籤、發布日期和烹調資訊，`data/RAW_interactions.csv` 包含評分、日期和評論。主要實驗使用 `data/processed_sec4_item2/`，由評分 ≥ 4 的正向互動與使用者至少 5 筆、食譜至少 2 筆的篩選條件產生。共有 **19,347 位使用者、110,021 道食譜**。[資料統計](data/processed_sec4_item2/process_stats.json)
+
+每位使用者依日期排序，最後一筆正向互動作 test，倒數第二筆作 validation，其餘 **662,241 筆**用於訓練。同日依食譜 ID 排序。Validation 與 test 各有 **19,347 題**，每題包含 **1 道正例與 100 道固定抽樣候選**。所有 LightFM 設定共用候選集，以 validation NDCG@10 選最佳 epoch。
+
+- **HR@10** 是正例進入前十名的比例。**NDCG@10** 對排得更前面的正例給較高分。**Coverage@10** 是所有 Top‑10 推薦涵蓋的不同食譜占完整目錄的比例。
+- 目前是逐使用者切分。現有候選檔使用完整互動紀錄排除曾互動的食譜，且未按每題日期限制發布時間。報告應將結果描述為現有抽樣候選上的離線評估。
+
+## 現階段結果
+
+### Validation
+
+LightFM 使用 WARP、learning rate 0.05、seed 42，最多訓練 50 epochs。每 5 個 epochs 驗證一次，連續 2 次未改善時早停。ID＋食材的 Group-wise 和 L1 設定另見[組員的權重比較](linda_exp_setting/feature_weight_results.md)。
+
+| LightFM 食譜特徵 | 維度 | 權重 | 最佳 epoch | HR@10 | NDCG@10 | Coverage@10 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 僅 ID | 64 | ID = 1 | 5 | 0.5303 | 0.3597 | 0.3251 |
+| ID＋原始食材 | 64 | 二元 | 20 | 0.4701 | 0.3102 | 0.5935 |
+| ID＋標準化食材 | 64 | 二元 | 15 | 0.4778 | 0.3173 | 0.5884 |
+| ID＋原始食材 | 64 | L1 | 45 | 0.5400 | 0.3627 | 0.5821 |
+| ID＋標準化食材 | 64 | L1 | 45 | 0.5334 | 0.3568 | 0.5920 |
+| ID＋原始食材 | 64 | Group-wise | 10 | 0.5456 | 0.3704 | 0.4688 |
+| ID＋標準化食材 | 64 | Group-wise | 10 | 0.5414 | 0.3698 | 0.4703 |
+| [ID＋tags](outputs/lightfm_tags_item2_dim64/processed_sec4_item2_tags.json) | 64 | Group-wise | 10 | **0.5490** | **0.3739** | 0.4481 |
+| [純標準化食材](outputs/lightfm_ingredients_only_item2/processed_sec4_item2_standardized_ingredients_only.json) | 64 | 食材平均 | 15 | 0.3213 | 0.1690 | **0.6337** |
+| 僅 ID | 100 | ID = 1 | 5 | 0.5223 | 0.3547 | 0.3628 |
+| ID＋原始食材 | 100 | 二元 | 30 | 0.4511 | 0.2931 | 0.6152 |
+| ID＋標準化食材 | 100 | 二元 | 15 | 0.4585 | 0.3002 | 0.6046 |
+| [ID＋tags](outputs/lightfm_tags_item2_dim100/processed_sec4_item2_tags.json) | 100 | Group-wise | 5 | 0.5440 | 0.3688 | 0.4270 |
+| [ID＋tags＋數值欄位](outputs/lightfm_tags_metadata_item2_dim100/processed_sec4_item2_tags_metadata.json) | 100 | Group-wise | 5 | 0.5436 | 0.3690 | 0.4269 |
+
+- **64 維 ID＋tags** 在目前 LightFM 驗證結果中排名最高。相較於 64 維 ID＋原始食材（Group-wise），NDCG@10 高 0.0035，覆蓋率低 2.07 個百分點。改成 100 維後，NDCG@10 降到 0.3688。
+- **100 維 ID＋tags＋數值欄位** 加入烹調分鐘數、步驟數和食材數，NDCG@10 增加 0.0002，HR@10 下降 0.0004。tags 和三個區間共用 ID 以外的總權重 1，所以加入欄位也會改變每個 tag 的權重。[分箱規則與分布](data/processed_sec4_item2/tag_metadata_features_audit.json)
+- **純食材**整體 NDCG@10 較低，但在 129 道訓練未見食譜的驗證題上達到 HR@10 0.2868、NDCG@10 0.1209。此為歷史探索，程式選項已撤回，保留結果檔。
+- **MostPop** 在同一份 19,347 題上，按 LightFM 的同分規則將正例排在同分候選之後，得到 HR@10 **0.5330**、NDCG@10 **0.3677**。64 維 ID＋tags 分別高 **0.0160** 和 **0.0062**，這是單次 validation 的差距。[對齊後的 MostPop](outputs/mostpop_valid_item2_aligned/metrics.json) · [先前依食譜索引排序的結果](outputs/mostpop_valid_item2/metrics.json)
+
+原始 64 維實驗見[組員的三組比較](linda_exp_setting/experiment_results.md)，對應的 100 維二元權重結果在 [100 維原始三組輸出](outputs/lightfm_three_item2_dim100/)。
+
+### LightFM 混合熱門度
+
+食譜端用 **64 維 ID＋tags（Group-wise α = 1）**，使用者端用 user ID，訓練使用完整的 662,241 筆正向互動。對每道驗證題的 101 個候選，分別將 LightFM 分數和 `log(1 + 食譜在 train 的正向互動數)` 做 z-score 標準化。最終分數為 `(1 - w) × 標準化 LightFM 分數 + w × 標準化熱門度`，其中 `w` 是熱門度權重。分數同分時沿用正例排在同分候選之後的規則。
+
+| 方法 | Learning rate | 熱門度權重 | 選定 epoch | HR@10 | NDCG@10 | Coverage@10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [MostPop（對齊同分規則）](outputs/mostpop_valid_item2_aligned/metrics.json) | — | — | — | 0.5330 | 0.3677 | — |
+| [純 LightFM](outputs/lightfm_tags_item2_dim64/processed_sec4_item2_tags.json) | 0.05 | 0 | 10 | 0.5490 | 0.3739 | **0.4481** |
+| [LightFM＋熱門度](outputs/lightfm_tags_item2_dim64_popularity/processed_sec4_item2_tags_pop0.1.json) | 0.05 | 0.1 | 10 | 0.5632 | 0.3858 | 0.4033 |
+| [LightFM＋熱門度](outputs/lightfm_tags_item2_dim64_popularity/processed_sec4_item2_tags_pop0.25.json) | 0.05 | 0.25 | 10 | 0.5741 | 0.3953 | 0.3353 |
+| [LightFM＋熱門度](outputs/lightfm_tags_item2_dim64_popularity/processed_sec4_item2_tags_pop0.5.json) | 0.05 | 0.5 | 10 | 0.5779 | 0.3962 | 0.2347 |
+| [LightFM＋熱門度](outputs/lightfm_tags_lr/item2_tags_dim64_lr0.025_pop0.1.json) | 0.025 | 0.1 | 30 | 0.5783 | 0.3973 | 0.3705 |
+| [LightFM＋熱門度](outputs/lightfm_tags_lr/item2_tags_dim64_lr0.025_pop0.25.json) | 0.025 | 0.25 | 35 | **0.5862** | **0.4026** | 0.3257 |
+
+- **LR 0.05** 的混合實驗固定使用原本由純 LightFM 驗證 NDCG@10 選出的第 10 個 epoch。權重 0.5 比 0.25 高 0.0009 NDCG@10，配對 bootstrap 95% 信賴區間為 [−0.0008, 0.0026]，覆蓋率低 10.06 個百分點。
+- **LR 0.025** 的兩組都跑滿 35 個 epochs，每 5 個 epochs 評估一次，以混合後的 validation NDCG@10 選 epoch。相同 LR 和訓練上限下，0.25 比 0.1 高 0.0052 NDCG@10，95% 信賴區間為 [0.0039, 0.0066]，覆蓋率低 4.48 個百分點。權重 0.1 在第 30 和 35 個 epoch 的 NDCG@10 四捨五入後同為 0.3973，程式保留較早的一個。
+- **目前主模型候選為 LR 0.025、熱門度權重 0.25。** 在同一份 19,347 題 validation 上，NDCG@10 比 MostPop 高 **0.0348**，配對 bootstrap 95% 信賴區間為 **[0.0320, 0.0377]**。每組只跑 seed 42，混合設定尚未評估 test。不同 LR 的實驗使用不同訓練上限與 epoch 選擇規則，分數差異反映整套設定。
+
+### 使用者端的歷史 tags
+
+兩組食譜端都固定為 **64 維 ID＋tags（Group-wise α = 1）**。每位使用者的 train 互動按日期及食譜 ID 排序，前半的 325,920 筆互動作為建檔歷史，後半的 **336,321 筆**作為兩組共同的 WARP 訓練正例。實驗組的 user ID 權重為 1，歷史 tags 按其出現次數分配總權重 1。建檔只用前半段，validation 與 test 均排除在外。
+
+| 使用者特徵 | HR@10 | NDCG@10 | 短歷史 HR@10 | 短歷史 NDCG@10 | Coverage@10 | 訓練時間 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [僅 user ID](outputs/lightfm_tags_user_profile_item2/processed_sec4_item2_tags_users_id_only.json) | 0.5125 | 0.3484 | 0.5035 | 0.3449 | **0.4012** | 82.8 秒 |
+| [user ID＋歷史 tags](outputs/lightfm_tags_user_profile_item2/processed_sec4_item2_tags_users_history_tags.json) | **0.5407** | **0.3664** | **0.5301** | **0.3631** | 0.3760 | 394.6 秒 |
+
+同一份 19,347 題 validation 上，歷史 tags 讓整體 NDCG@10 提升 **0.0180**。建檔歷史只有 1–2 道食譜的 **6,578 位使用者**，NDCG@10 提升 **0.0182**。加入 tags 後覆蓋率降了 2.52 個百分點，訓練約慢 4.8 倍。兩組皆用 seed 42，最佳 epoch 均為 5。
+
+這組實驗的對照基準是用同一批後半段互動訓練的 **0.3484**。Validation 表中的 64 維食譜 ID＋tags 的 **0.3739** 使用完整的 662,241 筆訓練互動，代表另一種訓練設定。
+
+### 已有的 test 結果
+
+組員的 64 維食材實驗已評估 test。僅 ID 的 NDCG@10 為 **0.3461**，ID＋原始食材（Group-wise）為 **0.3528**，ID＋標準化食材（Group-wise）為 **0.3546**。熱門度混合、食譜 tags、使用者歷史 tags、數值欄位、純食材和 100 維探索目前只有 validation 成績。這些數字均來自單一 seed。[完整 test 與長尾結果](linda_exp_setting/feature_weight_results.md)
+
+## 重跑
+
+在 repo 根目錄執行。環境用 Python 3.11 與 `uv.lock`。Git LFS 資料若仍是指標檔，先執行 `git lfs pull`。
+
+```bash
+uv sync --locked
+
+# MostPop（與 LightFM 共用同分規則）
+uv run --locked evaluate.py --data-dir data/processed_sec4_item2 \
+  --tie-break positive-last --out-dir outputs/mostpop_valid_item2_aligned
+
+# 建立標籤與數值特徵矩陣
+uv run --locked linda_exp_setting/build_ingredient_features.py --tags-only --min-tag-freq 5
+uv run --locked linda_exp_setting/build_ingredient_features.py --tags-with-metadata --min-tag-freq 5
+
+# ID＋tags，64 維與 100 維
+for dim in 64 100; do
+  uv run --locked linda_exp_setting/train_lightfm_three.py \
+    --data-dir data/processed_sec4_item2 --variant tags --group-alpha 1 \
+    --no-components "$dim" --threads 1 --seed 42 \
+    --out-dir "outputs/lightfm_tags_item2_dim${dim}"
+done
+
+# ID＋tags＋數值欄位，100 維
+uv run --locked linda_exp_setting/train_lightfm_three.py \
+  --data-dir data/processed_sec4_item2 --variant tags_metadata --group-alpha 1 \
+  --no-components 100 --threads 1 --seed 42 \
+  --out-dir outputs/lightfm_tags_metadata_item2_dim100
+
+# 原始三組，100 維、二元權重
+for variant in id_only raw standardized; do
+  uv run --locked linda_exp_setting/train_lightfm_three.py \
+    --data-dir data/processed_sec4_item2 --variant "$variant" \
+    --no-components 100 --threads 1 --seed 42 \
+    --out-dir outputs/lightfm_three_item2_dim100
+done
+
+# 使用者歷史 tags 對照，食譜端固定為 64 維 ID＋tags
+for profile in id_only history_tags; do
+  uv run --locked linda_exp_setting/train_lightfm_three.py \
+    --data-dir data/processed_sec4_item2 --variant tags --user-profile "$profile" \
+    --group-alpha 1 --no-components 64 --threads 1 --seed 42 \
+    --out-dir outputs/lightfm_tags_user_profile_item2
+done
+
+# 混入熱門度，LR 0.05，固定使用原本選出的第 10 個 epoch
+for weight in 0.1 0.25 0.5; do
+  uv run --locked linda_exp_setting/train_lightfm_three.py \
+    --data-dir data/processed_sec4_item2 --variant tags --group-alpha 1 \
+    --no-components 64 --threads 1 --seed 42 --learning-rate 0.05 --max-epochs 10 \
+    --popularity-weight "$weight" --out-dir outputs/lightfm_tags_item2_dim64_popularity
+done
+
+# 混入熱門度，LR 0.025，跑滿 35 個 epochs 並按混合後的 NDCG@10 選 epoch
+for weight in 0.1 0.25; do
+  uv run --locked linda_exp_setting/train_lightfm_three.py \
+    --data-dir data/processed_sec4_item2 --variant tags --group-alpha 1 \
+    --no-components 64 --threads 1 --seed 42 --learning-rate 0.025 \
+    --max-epochs 35 --eval-every 5 --patience 8 --select-on-blend \
+    --popularity-weight "$weight" --tag "item2_tags_dim64_lr0.025_pop${weight}" \
+    --out-dir outputs/lightfm_tags_lr
+done
+```
+
+LightFM 的 JSON 保存設定、各 epoch 成績與人氣分層結果。`*_valid_ranks.csv` 保存每一題的正例名次，可用於配對比較與案例分析。

@@ -1,0 +1,62 @@
+{
+  "mode": "tags_metadata",
+  "n_items": 110021,
+  "n_tags_before_frequency_filter": 507,
+  "n_tags_after_frequency_filter": 482,
+  "n_empty_after_filter": 43,
+  "n_mapping_hits": 0,
+  "n_mapping_misses": 0,
+  "matrix_shape": [
+    110021,
+    110519
+  ],
+  "nnz": 2488837,
+  "min_tag_frequency": 5,
+  "n_metadata_features": 16,
+  "metadata": {
+    "minutes": {
+      "inclusive_upper_bounds": [
+        15,
+        30,
+        60,
+        120
+      ],
+      "bucket_counts_including_overflow_and_missing": [
+        22549,
+        26852,
+        32722,
+        16288,
+        11610,
+        0
+      ]
+    },
+    "n_steps": {
+      "inclusive_upper_bounds": [
+        5,
+        10,
+        20
+      ],
+      "bucket_counts_including_overflow_and_missing": [
+        27183,
+        46459,
+        31903,
+        4476,
+        0
+      ]
+    },
+    "n_ingredients": {
+      "inclusive_upper_bounds": [
+        5,
+        10,
+        15
+      ],
+      "bucket_counts_including_overflow_and_missing": [
+        20067,
+        57089,
+        27540,
+        5325,
+        0
+      ]
+    }
+  }
+}

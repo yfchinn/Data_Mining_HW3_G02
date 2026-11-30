@@ -1,0 +1,9 @@
+{
+  "model": "MostPop",
+  "train": "data/processed_sec4_item2/train.csv",
+  "candidates": "data/processed_sec4_item2/valid_negatives.jsonl",
+  "tie_break": "ascending item index",
+  "queries": 19347,
+  "HR@10": 0.5413242363157078,
+  "NDCG@10": 0.3722532040710723
+}

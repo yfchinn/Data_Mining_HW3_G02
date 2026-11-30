@@ -1,0 +1,135 @@
+{
+  "tag": "item2_tags_dim64_lr0.025_pop0.1",
+  "config": {
+    "data_dir": "data/processed_sec4_item2",
+    "variant": "tags",
+    "user_profile": null,
+    "tag": "item2_tags_dim64_lr0.025_pop0.1",
+    "out_dir": "outputs/lightfm_tags_lr",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.025,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "group_alpha": 1.0,
+    "max_epochs": 35,
+    "eval_every": 5,
+    "patience": 8,
+    "threads": 1,
+    "seed": 42,
+    "popularity_weight": 0.1,
+    "select_on_blend": true,
+    "evaluate_test": false
+  },
+  "data": {
+    "users": 19347,
+    "items": 110021,
+    "train_interactions": 662241,
+    "valid_users": 19347,
+    "candidates_per_user": 101,
+    "n_item_features": 110503
+  },
+  "best_epoch": 30,
+  "valid": {
+    "HR@10": 0.5783,
+    "NDCG@10": 0.3973,
+    "MRR": 0.3557,
+    "n": 19347,
+    "Coverage@10": 0.3705
+  },
+  "valid_by_item_popularity": {
+    "0 (unseen)": {
+      "HR@10": 0.0,
+      "NDCG@10": 0.0,
+      "MRR": 0.0143,
+      "n": 129
+    },
+    "1-2": {
+      "HR@10": 0.0275,
+      "NDCG@10": 0.0109,
+      "MRR": 0.029,
+      "n": 3240
+    },
+    "3-5": {
+      "HR@10": 0.1505,
+      "NDCG@10": 0.0608,
+      "MRR": 0.0658,
+      "n": 2684
+    },
+    "6-20": {
+      "HR@10": 0.572,
+      "NDCG@10": 0.2674,
+      "MRR": 0.1964,
+      "n": 5145
+    },
+    "21+": {
+      "HR@10": 0.9514,
+      "NDCG@10": 0.75,
+      "MRR": 0.6871,
+      "n": 8149
+    }
+  },
+  "cost": {
+    "train_seconds_total": 1032.5,
+    "inference_ms_per_user": 0.218
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.5544,
+      "NDCG@10": 0.3811,
+      "MRR": 0.342,
+      "n": 19347
+    },
+    {
+      "epoch": 10,
+      "HR@10": 0.5669,
+      "NDCG@10": 0.3896,
+      "MRR": 0.3492,
+      "n": 19347
+    },
+    {
+      "epoch": 15,
+      "HR@10": 0.5711,
+      "NDCG@10": 0.3923,
+      "MRR": 0.3514,
+      "n": 19347
+    },
+    {
+      "epoch": 20,
+      "HR@10": 0.5752,
+      "NDCG@10": 0.3953,
+      "MRR": 0.354,
+      "n": 19347
+    },
+    {
+      "epoch": 25,
+      "HR@10": 0.5775,
+      "NDCG@10": 0.3966,
+      "MRR": 0.3549,
+      "n": 19347
+    },
+    {
+      "epoch": 30,
+      "HR@10": 0.5783,
+      "NDCG@10": 0.3973,
+      "MRR": 0.3557,
+      "n": 19347
+    },
+    {
+      "epoch": 35,
+      "HR@10": 0.5792,
+      "NDCG@10": 0.3973,
+      "MRR": 0.3554,
+      "n": 19347
+    }
+  ],
+  "valid_lightfm_only": {
+    "epoch": 30,
+    "HR@10": 0.5728,
+    "NDCG@10": 0.3909,
+    "MRR": 0.3493,
+    "n": 19347
+  }
+}

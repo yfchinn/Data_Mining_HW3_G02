@@ -1,0 +1,14 @@
+[project]
+name = "data-mining-hw3-g02"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "lightfm",
+    "matplotlib>=3.7.0",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "scipy>=1.17.1",
+]
+
+[tool.uv.sources]
+lightfm = { git = "https://github.com/lyst/lightfm.git", rev = "0c9c31e027b976beab2385e268b58010fff46096" }
