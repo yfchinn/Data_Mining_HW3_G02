@@ -57,36 +57,39 @@ def evaluate_candidates(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate MostPop on validation candidates.")
+    parser = argparse.ArgumentParser(description="Evaluate MostPop on one held-out split.")
     parser.add_argument("--data-dir", type=Path, default=Path("data/processed_sec4"))
-    parser.add_argument("--out-dir", type=Path, default=Path("outputs/mostpop_valid"))
+    parser.add_argument("--split", choices=["valid", "test"], default="valid")
+    parser.add_argument("--out-dir", type=Path)
     parser.add_argument("--k", type=int, default=10)
-    parser.add_argument("--tie-break", choices=["item-index", "positive-last"], default="item-index",
-                        help="Use positive-last to match the LightFM evaluation")
+    parser.add_argument("--tie-break", choices=["item-index", "positive-last"],
+                        help="Defaults to positive-last on test and item-index on validation")
     args = parser.parse_args()
+    out_dir = args.out_dir or Path(f"outputs/mostpop_{args.split}")
+    tie_break = args.tie_break or ("positive-last" if args.split == "test" else "item-index")
     train_path = args.data_dir / "train.csv"
-    candidates_path = args.data_dir / "valid_negatives.jsonl"
+    candidates_path = args.data_dir / f"{args.split}_negatives.jsonl"
     popularity = mostpop_scores(train_path)
 
     def score_items(_user: int, items: list[int]) -> list[float]:
         return [popularity[item] for item in items]
 
-    metrics, ranks = evaluate_candidates(candidates_path, score_items, args.k, tie_break=args.tie_break)
+    metrics, ranks = evaluate_candidates(candidates_path, score_items, args.k, tie_break=tie_break)
     summary = {
         "model": "MostPop",
         "train": str(train_path),
         "candidates": str(candidates_path),
-        "tie_break": ("positive ranked after tied negatives" if args.tie_break == "positive-last"
+        "tie_break": ("positive ranked after tied negatives" if tie_break == "positive-last"
                       else "ascending item index"),
         **metrics,
     }
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    with (args.out_dir / "ranks.csv").open("w", encoding="utf-8", newline="") as target:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / "ranks.csv").open("w", encoding="utf-8", newline="") as target:
         writer = csv.DictWriter(target, fieldnames=["u", "pos_i", "rank"], lineterminator="\n")
         writer.writeheader()
         writer.writerows(ranks)
     summary_json = json.dumps(summary, indent=2)
-    (args.out_dir / "metrics.json").write_text(summary_json + "\n", encoding="utf-8")
+    (out_dir / "metrics.json").write_text(summary_json + "\n", encoding="utf-8")
     print(summary_json)
 
 

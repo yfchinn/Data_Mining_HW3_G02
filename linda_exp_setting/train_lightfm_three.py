@@ -14,6 +14,7 @@ LightFM 訓練 + validation 評估（HW3 G02，§5 Method / §6 Experimental Set
 輸出（--out-dir，預設 outputs/lightfm）：
   <tag>.json            設定、最佳 epoch、validation 指標、冷門程度分層結果、耗時
   <tag>_valid_ranks.csv 每位使用者正解的排名（給 bootstrap / 案例分析用）
+  <tag>_test_ranks.csv  指定 --evaluate-test 時的逐題排名
 """
 import argparse
 import copy
@@ -149,6 +150,14 @@ def slice_by_popularity(ranks, pos_items, train_pop):
     return out
 
 
+def save_ranks(path, users, candidates, ranks, train_pop):
+    positive_items = candidates[:, 0]
+    pd.DataFrame({
+        "u": users, "pos_i": positive_items, "rank": ranks,
+        "pos_train_pop": train_pop[positive_items],
+    }).to_csv(path, index=False)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -282,6 +291,13 @@ def main():
         assert test_users.max() < n_users and test_users.min() >= 0
         test_scores = score_candidates(model, test_users, test_cands, X, args.threads, U)
         if args.popularity_weight:
+            test_ranks_lightfm = positive_ranks(test_scores)
+            result["test_lightfm_only"] = {
+                **summarize(test_ranks_lightfm),
+                f"Coverage@{K}": topk_coverage(test_scores, test_cands, n_items),
+            }
+            save_ranks(args.out_dir / f"{tag}_test_lightfm_only_ranks.csv", test_users,
+                       test_cands, test_ranks_lightfm, train_pop)
             test_scores = blend_popularity(test_scores, test_cands, train_pop, args.popularity_weight)
         test_ranks = positive_ranks(test_scores)
         result["test"] = {
@@ -291,13 +307,12 @@ def main():
         result["test_by_item_popularity"] = slice_by_popularity(
             test_ranks, test_cands[:, 0], train_pop
         )
+        save_ranks(args.out_dir / f"{tag}_test_ranks.csv", test_users, test_cands, test_ranks, train_pop)
         print(f"[{tag}] test at epoch {best['epoch']}: {result['test']}")
 
     with open(args.out_dir / f"{tag}.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
-    pd.DataFrame({"u": v_users, "pos_i": v_cands[:, 0], "rank": ranks,
-                  "pos_train_pop": train_pop[v_cands[:, 0]]}
-                 ).to_csv(args.out_dir / f"{tag}_valid_ranks.csv", index=False)
+    save_ranks(args.out_dir / f"{tag}_valid_ranks.csv", v_users, v_cands, ranks, train_pop)
 
     print(f"[{tag}] best epoch {best['epoch']}: {result['valid']}")
     for name, m in result["valid_by_item_popularity"].items():

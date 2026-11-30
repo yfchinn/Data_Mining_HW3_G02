@@ -1,0 +1,125 @@
+{
+  "tag": "item2_id_only_dim64_lr0.05",
+  "config": {
+    "data_dir": "data/processed_sec4_item2",
+    "variant": "id_only",
+    "user_profile": null,
+    "tag": "item2_id_only_dim64_lr0.05",
+    "out_dir": "outputs/test_item2/lightfm",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.05,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "group_alpha": null,
+    "max_epochs": 5,
+    "eval_every": 5,
+    "patience": 2,
+    "threads": 1,
+    "seed": 42,
+    "popularity_weight": 0.0,
+    "select_on_blend": false,
+    "evaluate_test": true
+  },
+  "data": {
+    "users": 19347,
+    "items": 110021,
+    "train_interactions": 662241,
+    "valid_users": 19347,
+    "candidates_per_user": 101,
+    "n_item_features": null
+  },
+  "best_epoch": 5,
+  "valid": {
+    "HR@10": 0.5315,
+    "NDCG@10": 0.3599,
+    "MRR": 0.3216,
+    "n": 19347,
+    "Coverage@10": 0.3255
+  },
+  "valid_by_item_popularity": {
+    "0 (unseen)": {
+      "HR@10": 0.0,
+      "NDCG@10": 0.0,
+      "MRR": 0.014,
+      "n": 129
+    },
+    "1-2": {
+      "HR@10": 0.012,
+      "NDCG@10": 0.0056,
+      "MRR": 0.021,
+      "n": 3240
+    },
+    "3-5": {
+      "HR@10": 0.0522,
+      "NDCG@10": 0.0224,
+      "MRR": 0.0429,
+      "n": 2684
+    },
+    "6-20": {
+      "HR@10": 0.4639,
+      "NDCG@10": 0.1885,
+      "MRR": 0.1334,
+      "n": 5145
+    },
+    "21+": {
+      "HR@10": 0.9469,
+      "NDCG@10": 0.7259,
+      "MRR": 0.6565,
+      "n": 8149
+    }
+  },
+  "cost": {
+    "train_seconds_total": 14.0,
+    "inference_ms_per_user": 0.024
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.5315,
+      "NDCG@10": 0.3599,
+      "MRR": 0.3216,
+      "n": 19347
+    }
+  ],
+  "test": {
+    "HR@10": 0.5111,
+    "NDCG@10": 0.3449,
+    "MRR": 0.3088,
+    "n": 19347,
+    "Coverage@10": 0.325
+  },
+  "test_by_item_popularity": {
+    "0 (unseen)": {
+      "HR@10": 0.0,
+      "NDCG@10": 0.0,
+      "MRR": 0.0141,
+      "n": 152
+    },
+    "1-2": {
+      "HR@10": 0.0129,
+      "NDCG@10": 0.0068,
+      "MRR": 0.0224,
+      "n": 3268
+    },
+    "3-5": {
+      "HR@10": 0.0496,
+      "NDCG@10": 0.0192,
+      "MRR": 0.0391,
+      "n": 2823
+    },
+    "6-20": {
+      "HR@10": 0.4267,
+      "NDCG@10": 0.1734,
+      "MRR": 0.1265,
+      "n": 5175
+    },
+    "21+": {
+      "HR@10": 0.9458,
+      "NDCG@10": 0.7187,
+      "MRR": 0.6475,
+      "n": 7929
+    }
+  }
+}
