@@ -1,0 +1,39 @@
+{
+  "config": {
+    "protocol": "global_time_warm_start",
+    "train_before": "2010-01-01",
+    "test_from": "2012-01-01",
+    "test_before": "2014-01-01",
+    "min_rating": 4,
+    "min_user_inter": 5,
+    "min_item_inter": 2,
+    "n_neg": 100,
+    "seed": 42
+  },
+  "input": {
+    "users": 14311,
+    "recipes": 81450
+  },
+  "split": {
+    "train": {
+      "rows": 483908,
+      "date_min": "2000-09-12",
+      "date_max": "2009-12-31"
+    },
+    "valid": {
+      "rows": 6329,
+      "date_min": "2010-01-01",
+      "date_max": "2011-12-31"
+    },
+    "test": {
+      "rows": 3154,
+      "date_min": "2012-01-01",
+      "date_max": "2013-12-31"
+    }
+  },
+  "train_k_core_iterations": 5,
+  "skipped_insufficient_candidates": {
+    "valid": 0,
+    "test": 0
+  }
+}
