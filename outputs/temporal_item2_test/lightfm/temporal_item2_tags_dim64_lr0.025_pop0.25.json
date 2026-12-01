@@ -1,0 +1,170 @@
+{
+  "tag": "temporal_item2_tags_dim64_lr0.025_pop0.25",
+  "config": {
+    "data_dir": "data/processed_temporal_item2",
+    "variant": "tags",
+    "user_profile": null,
+    "tag": "temporal_item2_tags_dim64_lr0.025_pop0.25",
+    "out_dir": "outputs/temporal_item2_test/lightfm",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.025,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "group_alpha": 1.0,
+    "max_epochs": 35,
+    "eval_every": 5,
+    "patience": 8,
+    "threads": 1,
+    "seed": 42,
+    "popularity_weight": 0.25,
+    "select_on_blend": true,
+    "evaluate_test": true
+  },
+  "data": {
+    "users": 14311,
+    "items": 81450,
+    "train_interactions": 483908,
+    "valid_users": 6329,
+    "candidates_per_user": 101,
+    "n_item_features": 81899
+  },
+  "best_epoch": 35,
+  "valid": {
+    "HR@10": 0.6082,
+    "NDCG@10": 0.4157,
+    "MRR": 0.3705,
+    "n": 6329,
+    "Coverage@10": 0.2564
+  },
+  "valid_by_item_popularity": {
+    "1-2": {
+      "HR@10": 0.0279,
+      "NDCG@10": 0.0103,
+      "MRR": 0.0288,
+      "n": 573
+    },
+    "3-5": {
+      "HR@10": 0.0953,
+      "NDCG@10": 0.0357,
+      "MRR": 0.0494,
+      "n": 1018
+    },
+    "6-20": {
+      "HR@10": 0.5368,
+      "NDCG@10": 0.2419,
+      "MRR": 0.1757,
+      "n": 1902
+    },
+    "21+": {
+      "HR@10": 0.9573,
+      "NDCG@10": 0.7505,
+      "MRR": 0.6855,
+      "n": 2836
+    }
+  },
+  "cost": {
+    "train_seconds_total": 355.4,
+    "inference_ms_per_user": 0.055
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.5868,
+      "NDCG@10": 0.4013,
+      "MRR": 0.359,
+      "n": 6329
+    },
+    {
+      "epoch": 10,
+      "HR@10": 0.5973,
+      "NDCG@10": 0.4108,
+      "MRR": 0.368,
+      "n": 6329
+    },
+    {
+      "epoch": 15,
+      "HR@10": 0.6029,
+      "NDCG@10": 0.4127,
+      "MRR": 0.3685,
+      "n": 6329
+    },
+    {
+      "epoch": 20,
+      "HR@10": 0.604,
+      "NDCG@10": 0.413,
+      "MRR": 0.3686,
+      "n": 6329
+    },
+    {
+      "epoch": 25,
+      "HR@10": 0.6053,
+      "NDCG@10": 0.4136,
+      "MRR": 0.3691,
+      "n": 6329
+    },
+    {
+      "epoch": 30,
+      "HR@10": 0.6056,
+      "NDCG@10": 0.4146,
+      "MRR": 0.3701,
+      "n": 6329
+    },
+    {
+      "epoch": 35,
+      "HR@10": 0.6082,
+      "NDCG@10": 0.4157,
+      "MRR": 0.3705,
+      "n": 6329
+    }
+  ],
+  "valid_lightfm_only": {
+    "epoch": 35,
+    "HR@10": 0.5773,
+    "NDCG@10": 0.3914,
+    "MRR": 0.3489,
+    "n": 6329,
+    "Coverage@10": 0.3226
+  },
+  "test_lightfm_only": {
+    "HR@10": 0.5748,
+    "NDCG@10": 0.38,
+    "MRR": 0.3347,
+    "n": 3154,
+    "Coverage@10": 0.2239
+  },
+  "test": {
+    "HR@10": 0.6145,
+    "NDCG@10": 0.41,
+    "MRR": 0.3605,
+    "n": 3154,
+    "Coverage@10": 0.1886
+  },
+  "test_by_item_popularity": {
+    "1-2": {
+      "HR@10": 0.0139,
+      "NDCG@10": 0.0054,
+      "MRR": 0.0257,
+      "n": 288
+    },
+    "3-5": {
+      "HR@10": 0.1359,
+      "NDCG@10": 0.0515,
+      "MRR": 0.0562,
+      "n": 537
+    },
+    "6-20": {
+      "HR@10": 0.556,
+      "NDCG@10": 0.2464,
+      "MRR": 0.1736,
+      "n": 910
+    },
+    "21+": {
+      "HR@10": 0.9549,
+      "NDCG@10": 0.7327,
+      "MRR": 0.6635,
+      "n": 1419
+    }
+  }
+}

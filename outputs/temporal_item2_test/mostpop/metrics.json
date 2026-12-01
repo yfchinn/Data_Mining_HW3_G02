@@ -1,0 +1,9 @@
+{
+  "model": "MostPop",
+  "train": "data/processed_temporal_item2/train.csv",
+  "candidates": "data/processed_temporal_item2/test_negatives.jsonl",
+  "tie_break": "positive ranked after tied negatives",
+  "queries": 3154,
+  "HR@10": 0.572289156626506,
+  "NDCG@10": 0.3872090734669279
+}

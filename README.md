@@ -11,7 +11,7 @@
 - **HR@10** 是正例進入前十名的比例。**NDCG@10** 對排得更前面的正例給較高分。**Coverage@10** 是所有 Top‑10 推薦涵蓋的不同食譜占完整目錄的比例。
 - 目前是逐使用者切分。現有候選檔使用完整互動紀錄排除曾互動的食譜，且未按每題日期限制發布時間。報告應將結果描述為現有抽樣候選上的離線評估。
 
-### 全域時間切分（新版，模型待跑）
+### 全域時間切分（新版）
 
 新版資料在 `data/processed_temporal_item2/`。兩個評估窗口各兩年，切點依互動量設定。所有模型會使用相同的訓練期食譜目錄和候選檔。
 
@@ -29,9 +29,50 @@ uv run --locked process_data.py \
   --out-dir data/processed_temporal_item2
 ```
 
-切分目錄包含 `train.csv`、`valid.csv`、`test.csv`、兩份候選 JSONL、ID 對照、訓練期食譜表和切分統計。下方模型分數均來自原本的逐使用者切分。
+切分目錄包含 `train.csv`、`valid.csv`、`test.csv`、兩份候選 JSONL、ID 對照、訓練期食譜表和切分統計。四組共用新版 validation 的 **6,329 題**，同分時正例排在同分候選之後。
 
-## 現階段結果
+| 新版 validation 方法 | HR@10 | NDCG@10 | Coverage@10 |
+| --- | ---: | ---: | ---: |
+| [MostPop](outputs/temporal_item2_valid/mostpop/metrics.json) | 0.5747 | 0.3949 | — |
+| [LightFM 僅 ID（64 維，LR 0.05，seed 42，epoch 5）](outputs/temporal_item2_valid/lightfm/temporal_item2_id_only_dim64_lr0.05.json) | 0.5619 | 0.3765 | 0.2482 |
+| [LightFM 食譜 ID＋tags，熱門度權重 0](outputs/temporal_item2_valid/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25.json) | 0.5773 | 0.3914 | **0.3226** |
+| [LightFM 食譜 ID＋tags，熱門度權重 0.25](outputs/temporal_item2_valid/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25.json) | **0.6082** | **0.4157** | 0.2564 |
+
+MostPop 只統計訓練期正向互動數。僅 ID LightFM 用 WARP 訓練，每 5 個 epochs 驗證一次，兩次未改善即早停。主模型的 449 個 tags 只從訓練期食譜目錄建立。主模型沿用 64 維、LR 0.025、WARP 和 seed 42，跑滿 35 個 epochs，再以混合後的 validation NDCG@10 選出第 35 個 epoch。去熱門度版本用同一個 checkpoint 評估。
+
+主模型在新版 validation 的 NDCG@10 比 MostPop 高 **0.0208**（配對 bootstrap 95% CI **[0.0152, 0.0262]**）。相較於同一 checkpoint 的去熱門度版本，NDCG@10 高 **0.0243**（95% CI **[0.0209, 0.0276]**），Coverage@10 低 **6.62 個百分點**。信賴區間以使用者為單位重抽樣 2,000 次，seed 42。
+
+```bash
+uv run --locked linda_exp_setting/build_ingredient_features.py \
+  --clean-dir data/processed_temporal_item2 --split-dir data/processed_temporal_item2 \
+  --tags-only --min-tag-freq 5
+
+# 一次訓練，輸出有無熱門度的兩組 validation 排名
+uv run --locked linda_exp_setting/train_lightfm_three.py \
+  --data-dir data/processed_temporal_item2 --variant tags --group-alpha 1 \
+  --no-components 64 --threads 1 --seed 42 --learning-rate 0.025 \
+  --max-epochs 35 --eval-every 5 --patience 8 --select-on-blend --popularity-weight 0.25 \
+  --tag temporal_item2_tags_dim64_lr0.025_pop0.25 --out-dir outputs/temporal_item2_valid/lightfm
+```
+
+#### 全域時間切分的正式 test 結果
+
+四組共用 **3,154 題 2012–2013 test**、2010 年前訓練資料與同分規則。僅 ID 模型固定用第 5 個 epoch，主模型與去熱門度消融共用第 35 個 epoch。由於先前只保存驗證指標和排名，腳本用相同設定與 seed 重建模型。兩組 LightFM 的逐題驗證排名都與原始紀錄逐位元組相同，主模型在各驗證點的分數也一致。
+
+| 方法 | HR@10 | NDCG@10 | Coverage@10 |
+| --- | ---: | ---: | ---: |
+| [MostPop](outputs/temporal_item2_test/mostpop/metrics.json) | 0.5723 | 0.3872 | — |
+| [LightFM 僅 ID](outputs/temporal_item2_test/lightfm/temporal_item2_id_only_dim64_lr0.05.json) | 0.5549 | 0.3653 | 0.1844 |
+| [LightFM 食譜 ID＋tags，熱門度權重 0](outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25.json) | 0.5748 | 0.3800 | **0.2239** |
+| [LightFM 食譜 ID＋tags，熱門度權重 0.25](outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25.json) | **0.6145** | **0.4100** | 0.1886 |
+
+**全域時間切分下，主模型仍領先 MostPop。** HR@10 高 **4.22 個百分點**，NDCG@10 高 **0.0228**（配對 bootstrap 95% CI **[0.0146, 0.0310]**），超過預先設定的 0.01 目標。相較於僅 ID，主模型的 NDCG@10 高 **0.0447**（95% CI **[0.0365, 0.0528]**）。信賴區間以使用者為單位重抽樣 2,000 次，seed 42，反映這次單一模型 seed 的測試結果。
+
+**熱門度混合提升整體排序，覆蓋率下降 3.53 個百分點。** 相較於同一 checkpoint 的去熱門度版本，NDCG@10 高 **0.0300**（95% CI **[0.0247, 0.0353]**）。當正例在 train 只有 1–5 筆互動時（825 題），加入熱門度後 NDCG@10 從 **0.0602** 降到 **0.0354**。主模型在 6–20 筆的分組（910 題）高於 MostPop，**0.2464 對 0.1536**；在 21 筆以上的分組（1,419 題），MostPop 較高，**0.7621 對 0.7327**。
+
+完成全域切分和標籤矩陣後，執行 `bash run_test.sh temporal` 可重現四組 test。指標和逐題名次在 [outputs/temporal_item2_test/](outputs/temporal_item2_test/)。
+
+## 原本逐使用者切分的結果
 
 ### Validation
 

@@ -1,0 +1,94 @@
+{
+  "tag": "temporal_item2_id_only_dim64_lr0.05",
+  "config": {
+    "data_dir": "data/processed_temporal_item2",
+    "variant": "id_only",
+    "user_profile": null,
+    "tag": "temporal_item2_id_only_dim64_lr0.05",
+    "out_dir": "outputs/temporal_item2_valid/lightfm",
+    "loss": "warp",
+    "no_components": 64,
+    "learning_rate": 0.05,
+    "item_alpha": 0.0,
+    "user_alpha": 0.0,
+    "normalize": false,
+    "group_alpha": null,
+    "max_epochs": 50,
+    "eval_every": 5,
+    "patience": 2,
+    "threads": 1,
+    "seed": 42,
+    "popularity_weight": 0.0,
+    "select_on_blend": false,
+    "evaluate_test": false
+  },
+  "data": {
+    "users": 14311,
+    "items": 81450,
+    "train_interactions": 483908,
+    "valid_users": 6329,
+    "candidates_per_user": 101,
+    "n_item_features": null
+  },
+  "best_epoch": 5,
+  "valid": {
+    "HR@10": 0.5619,
+    "NDCG@10": 0.3765,
+    "MRR": 0.3339,
+    "n": 6329,
+    "Coverage@10": 0.2482
+  },
+  "valid_by_item_popularity": {
+    "1-2": {
+      "HR@10": 0.0175,
+      "NDCG@10": 0.0078,
+      "MRR": 0.0249,
+      "n": 573
+    },
+    "3-5": {
+      "HR@10": 0.0363,
+      "NDCG@10": 0.0147,
+      "MRR": 0.0356,
+      "n": 1018
+    },
+    "6-20": {
+      "HR@10": 0.4259,
+      "NDCG@10": 0.1748,
+      "MRR": 0.1269,
+      "n": 1902
+    },
+    "21+": {
+      "HR@10": 0.9517,
+      "NDCG@10": 0.7161,
+      "MRR": 0.6422,
+      "n": 2836
+    }
+  },
+  "cost": {
+    "train_seconds_total": 28.6,
+    "inference_ms_per_user": 0.024
+  },
+  "history": [
+    {
+      "epoch": 5,
+      "HR@10": 0.5619,
+      "NDCG@10": 0.3765,
+      "MRR": 0.3339,
+      "n": 6329
+    },
+    {
+      "epoch": 10,
+      "HR@10": 0.5339,
+      "NDCG@10": 0.3545,
+      "MRR": 0.315,
+      "n": 6329
+    },
+    {
+      "epoch": 15,
+      "HR@10": 0.5148,
+      "NDCG@10": 0.3405,
+      "MRR": 0.3033,
+      "n": 6329
+    }
+  ]
+}

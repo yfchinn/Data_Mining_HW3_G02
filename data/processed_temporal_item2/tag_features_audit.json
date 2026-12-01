@@ -1,0 +1,15 @@
+{
+  "mode": "tags",
+  "n_items": 81450,
+  "n_tags_before_frequency_filter": 473,
+  "n_tags_after_frequency_filter": 449,
+  "n_empty_after_filter": 8,
+  "n_mapping_hits": 0,
+  "n_mapping_misses": 0,
+  "matrix_shape": [
+    81450,
+    81899
+  ],
+  "nnz": 1638703,
+  "min_tag_frequency": 5
+}

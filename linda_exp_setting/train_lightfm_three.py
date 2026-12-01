@@ -256,7 +256,14 @@ def main():
     scores = score_candidates(model, v_users, v_cands, X, args.threads, U)
     infer_sec = time.time() - t0
     if args.popularity_weight:
-        lightfm_only = {"epoch": best["epoch"], **summarize(positive_ranks(scores))}
+        valid_ranks_lightfm = positive_ranks(scores)
+        lightfm_only = {
+            "epoch": best["epoch"],
+            **summarize(valid_ranks_lightfm),
+            f"Coverage@{K}": topk_coverage(scores, v_cands, n_items),
+        }
+        save_ranks(args.out_dir / f"{tag}_valid_lightfm_only_ranks.csv", v_users,
+                   v_cands, valid_ranks_lightfm, train_pop)
         t0 = time.time()
         scores = blend_popularity(scores, v_cands, train_pop, args.popularity_weight)
         infer_sec += time.time() - t0
