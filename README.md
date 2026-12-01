@@ -57,20 +57,20 @@ uv run --locked linda_exp_setting/train_lightfm_three.py \
 
 #### 全域時間切分的正式 test 結果
 
-四組共用 **3,154 題 2012–2013 test**、2010 年前訓練資料與同分規則。僅 ID 模型固定用第 5 個 epoch，主模型與去熱門度消融共用第 35 個 epoch。由於先前只保存驗證指標和排名，腳本用相同設定與 seed 重建模型。兩組 LightFM 的逐題驗證排名都與原始紀錄逐位元組相同，主模型在各驗證點的分數也一致。
+四組共用 **3,154 題 2012–2013 test**、2010 年前訓練資料與同分規則。下表的 LightFM 成績是模型 seed **42、43、44 的平均**。三輪沿用同一份資料，候選抽樣 seed 固定為 42。MostPop 由訓練互動次數直接打分，三輪共用同一個結果。僅 ID 模型固定用第 5 個 epoch。主模型依各輪混合後的 validation NDCG@10 選出第 35、30、35 個 epoch，去熱門度消融使用各輪的同一個 checkpoint。
 
-| 方法 | HR@10 | NDCG@10 | Coverage@10 |
+| 方法 | 平均 HR@10 | 平均 NDCG@10 | 平均 Coverage@10 |
 | --- | ---: | ---: | ---: |
 | [MostPop](outputs/temporal_item2_test/mostpop/metrics.json) | 0.5723 | 0.3872 | — |
-| [LightFM 僅 ID](outputs/temporal_item2_test/lightfm/temporal_item2_id_only_dim64_lr0.05.json) | 0.5549 | 0.3653 | 0.1844 |
-| [LightFM 食譜 ID＋tags，熱門度權重 0](outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25.json) | 0.5748 | 0.3800 | **0.2239** |
-| [LightFM 食譜 ID＋tags，熱門度權重 0.25](outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25.json) | **0.6145** | **0.4100** | 0.1886 |
+| LightFM 僅 ID | 0.5505 | 0.3629 | 0.1824 |
+| LightFM 食譜 ID＋tags，熱門度權重 0 | 0.5730 | 0.3787 | **0.2213** |
+| LightFM 食譜 ID＋tags，熱門度權重 0.25 | **0.6140** | **0.4079** | 0.1868 |
 
-**全域時間切分下，主模型仍領先 MostPop。** HR@10 高 **4.22 個百分點**，NDCG@10 高 **0.0228**（配對 bootstrap 95% CI **[0.0146, 0.0310]**），超過預先設定的 0.01 目標。相較於僅 ID，主模型的 NDCG@10 高 **0.0447**（95% CI **[0.0365, 0.0528]**）。信賴區間以使用者為單位重抽樣 2,000 次，seed 42，反映這次單一模型 seed 的測試結果。
+**三個 seed 的主模型都領先 MostPop。** 平均 HR@10 高 **4.17 個百分點**，平均 NDCG@10 高 **0.0207**（配對 bootstrap 95% CI **[0.0130, 0.0283]**），超過預先設定的 0.01 目標。相較於僅 ID，主模型的平均 NDCG@10 高 **0.0450**（95% CI **[0.0384, 0.0512]**）。先平均每位使用者在三個 seed 的 NDCG@10，再以使用者為單位做 2,000 次配對重抽樣（seed 42）。信賴區間衡量固定這三個 seed 時，使用者抽樣造成的不確定性。
 
-**熱門度混合提升整體排序，覆蓋率下降 3.53 個百分點。** 相較於同一 checkpoint 的去熱門度版本，NDCG@10 高 **0.0300**（95% CI **[0.0247, 0.0353]**）。當正例在 train 只有 1–5 筆互動時（825 題），加入熱門度後 NDCG@10 從 **0.0602** 降到 **0.0354**。主模型在 6–20 筆的分組（910 題）高於 MostPop，**0.2464 對 0.1536**；在 21 筆以上的分組（1,419 題），MostPop 較高，**0.7621 對 0.7327**。
+**熱門度混合提升整體排序，平均覆蓋率下降 3.45 個百分點。** 相較於同一 checkpoint 的去熱門度版本，平均 NDCG@10 高 **0.0292**（95% CI **[0.0249, 0.0335]**）。當正例在 train 只有 1–5 筆互動時（825 題），加入熱門度後平均 NDCG@10 從 **0.0554** 降到 **0.0316**。主模型在 6–20 筆的分組（910 題）高於 MostPop，**0.2416 對 0.1536**。在 21 筆以上的分組（1,419 題），MostPop 較高，**0.7621 對 0.7333**。
 
-完成全域切分和標籤矩陣後，執行 `bash run_test.sh temporal` 可重現四組 test。指標和逐題名次在 [outputs/temporal_item2_test/](outputs/temporal_item2_test/)。
+完成全域切分和標籤矩陣後，分別執行 `bash run_test.sh temporal 42`、`bash run_test.sh temporal 43`、`bash run_test.sh temporal 44` 可重現結果。各輪指標和逐題名次分別在 [seed 42](outputs/temporal_item2_test/lightfm/)、[seed 43](outputs/temporal_item2_test/seed43/lightfm/) 和 [seed 44](outputs/temporal_item2_test/seed44/lightfm/)。
 
 ## 原本逐使用者切分的結果
 
