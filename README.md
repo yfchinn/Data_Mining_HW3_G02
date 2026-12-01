@@ -150,6 +150,94 @@ LightFM 使用 WARP、learning rate 0.05、seed 42，最多訓練 50 epochs。�
 
 較早的 64 維食材實驗與其 test 長尾分析見[組員的權重比較](linda_exp_setting/feature_weight_results.md)。上表的僅 ID 數字使用這次同腳本重跑的結果。
 
+## Long-tail Analysis（長尾分析）
+
+長尾分析用來比較各模型能否把使用者喜歡、但在訓練資料中較少出現的食譜排進前十名。分組比較可以看出整體指標的變化來自哪些熱門度區間。本節的全域時間分層表使用 seed 42 的逐題排名。以這一輪的全域時間 test 為例，同一模型加入熱門度權重 0.25 後，整體 NDCG@10 從 **0.3800** 升到 **0.4100**，長尾 NDCG@10 從 **0.0602** 降到 **0.0354**。
+
+表頭的 **「筆」** 是正例食譜在對應 `train.csv` 中收到的正向互動數（評分 ≥ 4），**「題」** 是落在該分組的 validation 或 test 評估題數。例如，全域時間 validation 的 **1–2 筆（573 題）**表示有 573 題的正例食譜各有 1 或 2 筆訓練互動。同一道食譜可能是多位使用者的正例，每次都各算一題。每題包含 1 道正例與 100 道抽樣候選，分組只看正例食譜。
+
+本文沿用實驗的熱門度區間 **0、1–2、3–5、6–20、21+**，將 **5 筆以下**定義為長尾，並把 train 中未出現的食譜（0 筆）另列。全域時間切分只評估訓練期目錄內食譜，因此 **0 筆（0 題）**表示沒有正例落在該組。使用者歷史 tags 的兩組以完整的逐使用者 train 統一分層，兩組仍只用原實驗的後半段互動訓練 WARP。
+
+下表的長尾互動占比以訓練互動總數為分母。各模型表的儲存格依序呈現 **HR@10 / NDCG@10**，以該層內所有題目為分母，未進前十名計為零。模型名稱連到逐題正例名次。這些檔案可評估長尾正例的命中和排名，計算 Top-10 中的長尾曝光或長尾目錄覆蓋率則需要完整推薦清單。
+
+| 資料切分 | 目錄食譜數 | 長尾食譜數（占目錄） | 長尾互動占 train | 長尾正例占 validation | 長尾正例占 test |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 全域時間 | 81,450 | 60,539（74.33%） | 35.91% | 25.14% | 26.16% |
+| 逐使用者 | 110,021 | 81,352（73.94%） | 34.37% | 31.29% | 32.27% |
+
+### 全域時間切分 · Validation
+
+| 方法 | 0 筆（0 題） | 1–2 筆（573 題） | 3–5 筆（1,018 題） | 6–20 筆（1,902 題） | 21+ 筆（2,836 題） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [MostPop](outputs/temporal_item2_valid/mostpop/ranks.csv) | — | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.4211 / 0.1519 | **1.0000** / **0.7794** |
+| [僅 ID](outputs/temporal_item2_valid/lightfm/temporal_item2_id_only_dim64_lr0.05_valid_ranks.csv) | — | 0.0175 / 0.0078 | 0.0363 / 0.0147 | 0.4259 / 0.1748 | 0.9517 / 0.7161 |
+| [ID＋tags，w = 0](outputs/temporal_item2_valid/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_valid_lightfm_only_ranks.csv) | — | **0.0733** / **0.0290** | **0.1483** / **0.0608** | 0.4800 / 0.2331 | 0.8984 / 0.6894 |
+| [ID＋tags，w = 0.25](outputs/temporal_item2_valid/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_valid_ranks.csv) | — | 0.0279 / 0.0103 | 0.0953 / 0.0357 | **0.5368** / **0.2419** | 0.9573 / 0.7505 |
+
+### 全域時間切分 · Test
+
+| 方法 | 0 筆（0 題） | 1–2 筆（288 題） | 3–5 筆（537 題） | 6–20 筆（910 題） | 21+ 筆（1,419 題） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [MostPop](outputs/temporal_item2_test/mostpop/ranks.csv) | — | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.4242 / 0.1536 | **1.0000** / **0.7621** |
+| [僅 ID](outputs/temporal_item2_test/lightfm/temporal_item2_id_only_dim64_lr0.05_test_ranks.csv) | — | 0.0104 / 0.0062 | 0.0540 / 0.0219 | 0.4220 / 0.1673 | 0.9401 / 0.6950 |
+| [ID＋tags，w = 0](outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_lightfm_only_ranks.csv) | — | **0.0486** / **0.0188** | **0.1937** / **0.0824** | 0.5011 / 0.2388 | 0.8732 / 0.6565 |
+| [ID＋tags，w = 0.25](outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_ranks.csv) | — | 0.0139 / 0.0054 | 0.1359 / 0.0515 | **0.5560** / **0.2464** | 0.9549 / 0.7327 |
+
+### 逐使用者切分 · Validation 食譜特徵
+
+| 方法 | 0 筆（129 題） | 1–2 筆（3,240 題） | 3–5 筆（2,684 題） | 6–20 筆（5,145 題） | 21+ 筆（8,149 題） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [MostPop](outputs/mostpop_valid_item2_aligned/ranks.csv) | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.4208 / 0.1499 | 0.9998 / 0.7784 |
+| [MostPop（舊版，依食譜索引處理同分）](outputs/mostpop_valid_item2/ranks.csv) | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.4519 / 0.1624 | **0.9999** / **0.7812** |
+| [64 維僅 ID](outputs/lightfm_three_item2/item2_id_only_seed42_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0111 / 0.0051 | 0.0537 / 0.0222 | 0.4575 / 0.1861 | 0.9481 / 0.7272 |
+| [64 維原始食材＋ID（二元）](outputs/lightfm_three_item2/item2_raw_seed42_valid_ranks.csv) | 0.0388 / 0.0158 | 0.0552 / 0.0230 | 0.1554 / 0.0686 | 0.3650 / 0.1861 | 0.8119 / 0.5869 |
+| [64 維標準化食材＋ID（二元）](outputs/lightfm_three_item2/item2_standardized_seed42_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0664 / 0.0274 | 0.1591 / 0.0687 | 0.3681 / 0.1878 | 0.8232 / 0.6013 |
+| [64 維原始食材＋ID（L1）](outputs/lightfm_three_item2_l1/item2_raw_seed42_valid_ranks.csv) | 0.1395 / 0.0726 | 0.1370 / 0.0597 | 0.2381 / 0.1101 | 0.4785 / **0.2502** | 0.8449 / 0.6420 |
+| [64 維標準化食材＋ID（L1）](outputs/lightfm_three_item2_l1/item2_standardized_seed42_valid_ranks.csv) | 0.1008 / 0.0505 | 0.1330 / 0.0570 | 0.2388 / 0.1096 | 0.4735 / 0.2488 | 0.8342 / 0.6306 |
+| [64 維原始食材＋ID（Group-wise）](outputs/lightfm_three_item2_group_alpha1.0/item2_raw_seed42_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0451 / 0.0183 | 0.1747 / 0.0741 | 0.4943 / 0.2426 | 0.9077 / 0.6945 |
+| [64 維標準化食材＋ID（Group-wise）](outputs/lightfm_three_item2_group_alpha1.0/item2_standardized_seed42_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0407 / 0.0157 | 0.1762 / 0.0742 | 0.4906 / 0.2448 | 0.9015 / 0.6928 |
+| [64 維 ID＋tags](outputs/lightfm_tags_item2_dim64/processed_sec4_item2_tags_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0414 / 0.0158 | 0.1699 / 0.0708 | **0.5003** / 0.2422 | 0.9151 / 0.7051 |
+| [64 維純標準化食材](outputs/lightfm_ingredients_only_item2/processed_sec4_item2_standardized_ingredients_only_valid_ranks.csv) | **0.2868** / **0.1209** | **0.2299** / **0.1159** | **0.2459** / **0.1196** | 0.2910 / 0.1458 | 0.4023 / 0.2219 |
+| [100 維僅 ID](outputs/lightfm_three_item2_dim100/processed_sec4_item2_id_only_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0145 / 0.0072 | 0.0674 / 0.0290 | 0.4383 / 0.1828 | 0.9353 / 0.7141 |
+| [100 維原始食材＋ID（二元）](outputs/lightfm_three_item2_dim100/processed_sec4_item2_raw_valid_ranks.csv) | 0.0388 / 0.0146 | 0.0682 / 0.0286 | 0.1494 / 0.0710 | 0.3442 / 0.1729 | 0.7768 / 0.5517 |
+| [100 維標準化食材＋ID（二元）](outputs/lightfm_three_item2_dim100/processed_sec4_item2_standardized_valid_ranks.csv) | 0.0310 / 0.0096 | 0.0735 / 0.0306 | 0.1539 / 0.0694 | 0.3489 / 0.1810 | 0.7878 / 0.5632 |
+| [100 維 ID＋tags](outputs/lightfm_tags_item2_dim100/processed_sec4_item2_tags_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0389 / 0.0153 | 0.1613 / 0.0684 | 0.4945 / 0.2381 | 0.9108 / 0.6968 |
+| [100 維 ID＋tags＋數值欄位](outputs/lightfm_tags_metadata_item2_dim100/processed_sec4_item2_tags_metadata_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0364 / 0.0145 | 0.1542 / 0.0686 | 0.5001 / 0.2407 | 0.9096 / 0.6957 |
+
+### 逐使用者切分 · Validation 熱門度混合
+
+| 方法 | 0 筆（129 題） | 1–2 筆（3,240 題） | 3–5 筆（2,684 題） | 6–20 筆（5,145 題） | 21+ 筆（8,149 題） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [LR 0.05，w = 0](outputs/lightfm_tags_item2_dim64/processed_sec4_item2_tags_valid_ranks.csv) | 0.0000 / 0.0000 | **0.0414** / **0.0158** | **0.1699** / **0.0708** | 0.5003 / 0.2422 | 0.9151 / 0.7051 |
+| [LR 0.05，w = 0.1](outputs/lightfm_tags_item2_dim64_popularity/processed_sec4_item2_tags_pop0.1_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0259 / 0.0095 | 0.1475 / 0.0591 | 0.5277 / 0.2462 | 0.9451 / 0.7371 |
+| [LR 0.05，w = 0.25](outputs/lightfm_tags_item2_dim64_popularity/processed_sec4_item2_tags_pop0.25_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0099 / 0.0034 | 0.1043 / 0.0389 | 0.5590 / 0.2467 | 0.9719 / 0.7686 |
+| [LR 0.05，w = 0.5](outputs/lightfm_tags_item2_dim64_popularity/processed_sec4_item2_tags_pop0.5_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0003 / 0.0001 | 0.0279 / 0.0093 | 0.5841 / 0.2327 | **0.9939** / **0.7906** |
+| [LR 0.025，w = 0.1](outputs/lightfm_tags_lr/item2_tags_dim64_lr0.025_pop0.1_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0275 / 0.0109 | 0.1505 / 0.0608 | 0.5720 / **0.2674** | 0.9514 / 0.7500 |
+| [LR 0.025，w = 0.25](outputs/lightfm_tags_lr/item2_tags_dim64_lr0.025_pop0.25_valid_ranks.csv) | 0.0000 / 0.0000 | 0.0133 / 0.0053 | 0.1215 / 0.0459 | **0.5940** / 0.2654 | 0.9715 / 0.7709 |
+
+### 逐使用者切分 · Validation 使用者歷史 tags
+
+| 方法 | 0 筆（129 題） | 1–2 筆（3,240 題） | 3–5 筆（2,684 題） | 6–20 筆（5,145 題） | 21+ 筆（8,149 題） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [僅 user ID](outputs/lightfm_tags_user_profile_item2/processed_sec4_item2_tags_users_id_only_valid_ranks.csv) | 0.0000 / 0.0000 | **0.0410** / **0.0151** | **0.1472** / **0.0645** | 0.4259 / 0.2035 | 0.8832 / 0.6714 |
+| [user ID＋歷史 tags](outputs/lightfm_tags_user_profile_item2/processed_sec4_item2_tags_users_history_tags_valid_ranks.csv) | **0.0078** / **0.0022** | 0.0367 / 0.0144 | 0.1449 / 0.0601 | **0.4688** / **0.2212** | **0.9253** / **0.7048** |
+
+### 逐使用者切分 · Test
+
+| 方法 | 0 筆（152 題） | 1–2 筆（3,268 題） | 3–5 筆（2,823 題） | 6–20 筆（5,175 題） | 21+ 筆（7,929 題） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [MostPop](outputs/test_item2/mostpop/ranks.csv) | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.0000 / 0.0000 | 0.4089 / 0.1445 | **1.0000** / **0.7761** |
+| [僅 ID](outputs/test_item2/lightfm/item2_id_only_dim64_lr0.05_test_ranks.csv) | 0.0000 / 0.0000 | 0.0129 / 0.0068 | 0.0496 / 0.0192 | 0.4267 / 0.1734 | 0.9458 / 0.7187 |
+| [ID＋tags，w = 0](outputs/test_item2/lightfm/item2_tags_dim64_lr0.025_pop0.25_test_lightfm_only_ranks.csv) | 0.0000 / 0.0000 | **0.0444** / **0.0188** | **0.1892** / **0.0783** | 0.5020 / 0.2427 | 0.9253 / 0.7155 |
+| [ID＋tags，w = 0.25](outputs/test_item2/lightfm/item2_tags_dim64_lr0.025_pop0.25_test_ranks.csv) | 0.0000 / 0.0000 | 0.0156 / 0.0061 | 0.1254 / 0.0475 | **0.5459** / **0.2447** | 0.9704 / 0.7676 |
+
+### 長尾結果摘要
+
+- **熱門度混合提高整體排序，但降低長尾正例排名。** 同一 checkpoint 的熱門度權重從 0 提高到 0.25 時，全域時間 test 的長尾 HR@10 從 **0.1430** 降到 **0.0933**，NDCG@10 從 **0.0602** 降到 **0.0354**（825 題）。逐使用者 test 的長尾 HR@10 從 **0.1088** 降到 **0.0649**，NDCG@10 從 **0.0453** 降到 **0.0247**（6,243 題）。兩種切分的整體 NDCG@10 都上升，其中 21+ 筆組的增幅最大。
+- **使用食材特徵的部分設定更容易命中冷門食譜。** 逐使用者 validation 的長尾 NDCG@10，純標準化食材為 **0.1177**、64 維 ID＋原始食材（L1）為 **0.0823**、64 維 ID＋tags 為 **0.0398**。純標準化食材在 129 題 0 筆正例上的 NDCG@10 為 **0.1209**，整體 NDCG@10 則是 **0.1690**。
+- **使用者歷史 tags 的整體提升主要出現在 6 筆以上的食譜。** 加入歷史 tags 後，6–20 筆組的 NDCG@10 從 **0.2035** 升到 **0.2212**，21+ 筆組從 **0.6714** 升到 **0.7048**。長尾合併後的 NDCG@10 從 **0.0367** 降到 **0.0344**。
+- **MostPop 的長尾分數取決於候選組成和同分規則。** 採正例同分排最後的 MostPop，在兩種切分的 validation 與 test 中，長尾正例都未進入前十。這些結果來自固定抽樣候選上的離線評估。
+
 ## 重跑
 
 在 repo 根目錄執行。環境用 Python 3.11 與 `uv.lock`。Git LFS 資料若仍是指標檔，先執行 `git lfs pull`。
