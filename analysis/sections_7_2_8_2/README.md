@@ -83,3 +83,47 @@ uv run --locked python -u analysis/sections_7_2_8_2/hw3_followup.py --job contro
 Section 7.2: Method Comparison - Does Data Processing Help?
 
 Section 8.2: Case Study and Error Analysis
+
+
+## Final Population-Level Research Audit
+
+The final audit reuses the committed factorial ranks,
+randomized semantic controls, reconstructed candidate
+scores, and training-only preference profiles.
+
+No additional model fitting is performed.
+
+### Reproduction
+
+```bash
+uv run --locked python -u analysis/sections_7_2_8_2/hw3_final_audit.py
+```
+
+### Outputs
+
+All final audit outputs are stored under:
+
+results/final_audit/
+
+The audit includes:
+
+- Population-level candidate displacement.
+- Ranking-regression severity and persistent failures.
+- Matched semantic and popularity heterogeneity.
+- Validation-derived semantic-alignment thresholds.
+- Recipe-category subgroup comparisons.
+- Paired user and target-item-clustered bootstrap intervals.
+- Multiple-comparison sensitivity.
+- Evidence-backed computational error taxonomy.
+- Report-ready case evidence, tables, and figures.
+
+### Interpretation limitations
+
+All analyses are retrospective and exploratory.
+No test-driven model selection is performed.
+
+Automatically verified ranking mechanisms must be
+distinguished from human interpretations of semantic
+relevance or user preferences.
+
+Human annotation fields remain available for review.

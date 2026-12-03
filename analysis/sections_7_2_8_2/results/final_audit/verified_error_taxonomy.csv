@@ -1,0 +1,11 @@
+stratum,verified_rank_mechanism,count,within_stratum_share
+both_hit,no_candidate_crossing,939,0.5326148610323312
+both_hit,offsetting_candidate_crossings,54,0.030629608621667612
+both_hit,popularity_net_displacement,291,0.1650595575723199
+both_hit,popularity_net_recovery,479,0.27169597277368124
+both_miss,no_candidate_crossing,13,0.011149228130360206
+both_miss,offsetting_candidate_crossings,55,0.04716981132075472
+both_miss,popularity_net_displacement,496,0.42538593481989706
+both_miss,popularity_net_recovery,602,0.516295025728988
+regression,popularity_net_displacement,50,1.0
+rescue,popularity_net_recovery,175,1.0
