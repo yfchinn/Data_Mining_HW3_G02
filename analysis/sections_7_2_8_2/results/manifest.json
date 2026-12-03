@@ -1,0 +1,27 @@
+{
+  "git_commit": "30cd00951852e2b3b236b52d8e977ec64c8f7c17",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "bootstrap_seed": 42,
+  "bootstrap_resamples": 10000,
+  "test_tuned": false,
+  "analysis_status": "post-hoc exploratory on previously evaluated test set",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "rank_input_sha256": {
+    "outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_lightfm_only_ranks.csv": "6f18ec87238e6785c1edd4f721646fcb61b368b704edcda23720819db07c10dc",
+    "outputs/temporal_item2_test/lightfm/temporal_item2_id_only_dim64_lr0.05_test_ranks.csv": "9512efdc12d072815b24da8a09c54e4baae19362b20ff96050f2a87fadfdc219",
+    "outputs/temporal_item2_test/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_ranks.csv": "c539c1d4fea3557d42c2dae5194b8d0298bf6f3093bc831e9b39b14b4759a64a",
+    "outputs/temporal_item2_test/seed43/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_lightfm_only_ranks.csv": "95dd36f670de309280e34a69e34fbb2700217e35f859d19a69c0d71bf3881165",
+    "outputs/temporal_item2_test/seed43/lightfm/temporal_item2_id_only_dim64_lr0.05_test_ranks.csv": "83111f68f1ed838880de84b51e43846355ee2443a8b0dbe45dd10d41ba43d502",
+    "outputs/temporal_item2_test/seed43/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_ranks.csv": "5b50be17c210917be8b625514b13372657e340b51bebd747facde3d590ba7662",
+    "outputs/temporal_item2_test/seed44/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_lightfm_only_ranks.csv": "8cae7ec9e938347f8bbc44704d6b0c79a8fa7da3f78a9f82d59cbbc08d0c0d9c",
+    "outputs/temporal_item2_test/seed44/lightfm/temporal_item2_id_only_dim64_lr0.05_test_ranks.csv": "19e59acc6a3f6104b0b0c4cf16b2f49d157bac5a8ee6e3f5fd8aef261bbd1b8e",
+    "outputs/temporal_item2_test/seed44/lightfm/temporal_item2_tags_dim64_lr0.025_pop0.25_test_ranks.csv": "77d1030d5166fd4999a15485d85368102c48c3596fdc76a12c0da2ab402dc996",
+    "outputs/temporal_item2_test/mostpop/ranks.csv": "0662a323ad4bdf04566e69ad6bd2b7f38dbfe430b251f5ca5667ba3b3a0a2234"
+  }
+}
