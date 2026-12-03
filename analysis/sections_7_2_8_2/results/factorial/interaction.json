@@ -1,0 +1,10 @@
+{
+  "metric": "NDCG@10",
+  "n": 3154,
+  "delta": 0.010138328427254975,
+  "ci_low": 0.006044939444726869,
+  "ci_high": 0.014419929003308627,
+  "fixed_lr": 0.025,
+  "fixed_epochs": 35,
+  "status": "post-hoc confirmatory evidence unavailable; exploratory fixed-budget contrast"
+}

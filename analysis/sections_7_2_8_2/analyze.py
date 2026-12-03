@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 from scipy.stats import binomtest
+import os
+os.environ["MPLBACKEND"] = "Agg"
 import matplotlib.pyplot as plt
 
 P=Path('data/processed_temporal_item2')

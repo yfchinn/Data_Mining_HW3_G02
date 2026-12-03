@@ -1,0 +1,20 @@
+{
+  "job": {
+    "job": "ranks",
+    "shuffle_reps": 1,
+    "raw_candidates": false
+  },
+  "status": "exploratory post-hoc; no test-based selection",
+  "python": "3.11.18",
+  "numpy": "2.4.6",
+  "pandas": "3.1.1",
+  "scipy": "1.17.1",
+  "input_sha256": {
+    "data/processed_temporal_item2/train.csv": "8eb51dca3fd7c699c60b84dcb1686bf35d0dbc3b514413724342033a90d4c452",
+    "data/processed_temporal_item2/recipes_clean.csv": "c1594188bbece86df9dd01c3b866663514becb71d23b2db91f4aa303172cf460",
+    "data/processed_temporal_item2/id_maps.json": "ca7795bab67b081ec667d4d2a9476e3d5c88149d2bb1e2cdd38ba9ad9e0a80fd",
+    "data/processed_temporal_item2/lightfm_item_features_tags.npz": "0eadf7eb5039dcb31393e12d15daf51a15a4040f205b2ed9f0cfdc4065d43d9f",
+    "data/processed_temporal_item2/valid_negatives.jsonl": "37a00381c691afbec6d076f9bb919318c8d881c5747e1d8b46e39f2c6c19a5e5",
+    "data/processed_temporal_item2/test_negatives.jsonl": "33b7ca1fccd7a5aa70a13f7b62df5e3f8d6659527c0f4e3915acab5e5ecc32ae"
+  }
+}

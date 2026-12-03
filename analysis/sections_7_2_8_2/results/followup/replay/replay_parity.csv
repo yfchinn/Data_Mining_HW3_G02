@@ -1,0 +1,10 @@
+seed,method,exact_match,n_different,max_rank_error
+42,ID,1.0,0,0
+42,Tags,1.0,0,0
+42,Hybrid,1.0,0,0
+43,ID,1.0,0,0
+43,Tags,1.0,0,0
+43,Hybrid,1.0,0,0
+44,ID,1.0,0,0
+44,Tags,1.0,0,0
+44,Hybrid,1.0,0,0

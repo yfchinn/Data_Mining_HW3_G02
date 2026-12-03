@@ -1,6 +1,6 @@
 # HW3 G02 — Sections 7.2 and 8.2 supplementary analysis
 
-Base snapshot: `30cd00951852e2b3b236b52d8e977ec64c8f7c17` (`main`). Target branch: `analysis/sections-7-2-8-2`. This analysis is supplementary and post-hoc; the test outcomes have already been viewed. Do not tune on these results or call them an independent confirmation. No changes to original experiment code or outputs are required.
+Base snapshot: `30cd00951852e2b3b236b52d8e977ec64c8f7c17` (`main`). Target branch: `analysis/case-study-error-analysis`. This analysis is supplementary and post-hoc; the test outcomes have already been viewed. Do not tune on these results or call them an independent confirmation. No changes to original experiment code or outputs are required.
 
 ## Colab execution
 Open `HW3_sections_7_2_8_2.ipynb` in Colab. Execute the setup and rank-only cells, then the LFS/metadata cells, and optionally the matched factorial run. The notebook embeds `analyze.py`. No GPU is required; LightFM uses CPU, one thread for reproducibility. The full factorial trains six models (two feature settings × three seeds, 35 epochs each) and scores each checkpoint twice. It can take substantially longer than rank-only analysis. The notebook does not push automatically; review all generated outputs first.
@@ -19,3 +19,67 @@ For each stable candidate, check target recipe and user training history; use ac
 
 ## Scope and limitations
 Existing results use fixed 101-candidate warm-start tests. No cold-start claims are supported. Stored positive ranks cannot recover actual Top-10 exposure or recommendation-level coverage; the factorial produces actual Top-10 lists. Recipe snapshots are not historical tag versions. The original ID baseline uses a different learning rate and epoch than the tag model; the factorial isolates feature availability and reranking at a fixed inherited budget, but cannot establish optimality of either model. Case mechanisms are hypotheses until manually verified. The notebook is prepared for Colab but has not been executed against LFS data in this environment.
+
+
+## Extended Analysis and Reproduction
+
+### Environment
+
+- Python 3.11
+- Dependencies pinned by uv.lock
+- Git LFS for dataset retrieval
+- Agg Matplotlib backend for headless execution
+
+### Environment Setup
+
+```bash
+uv python install 3.11
+uv sync --locked --python 3.11
+
+git lfs install --local
+git lfs pull --include='data/processed_temporal_item2/train.csv,data/processed_temporal_item2/recipes_clean.csv,data/processed_temporal_item2/test.csv,data/RAW_interactions.csv' --exclude=''
+```
+
+### Experimental Commands
+
+```bash
+# Job A: Matched factorial experiment
+uv run --locked python -u analysis/sections_7_2_8_2/analyze.py --factorial
+
+# Job B: Advanced statistical and semantic analysis
+uv run --locked python -u analysis/sections_7_2_8_2/hw3_followup.py --job ranks
+
+# Job C: Mechanistic analysis and candidate robustness
+uv run --locked python -u analysis/sections_7_2_8_2/hw3_followup.py --job replay --raw-candidates
+
+# Job D: Semantic randomization controls
+uv run --locked python -u analysis/sections_7_2_8_2/hw3_followup.py --job controls --shuffle-reps 2
+```
+
+### Result Directories
+
+| Directory | Description |
+|---|---|
+| results/existing/ | Original statistical and subgroup analysis |
+| results/factorial/ | Controlled 2x2 component ablation |
+| results/followup/ranks/ | Semantic and statistical heterogeneity |
+| results/followup/replay/ | Mechanistic analysis and robustness |
+| results/followup/controls/ | Semantic randomization controls |
+
+### Methodological Considerations
+
+- All comparisons use shared candidates within each evaluation protocol.
+- Training seeds are 42, 43, and 44.
+- User-bootstrap confidence intervals are conditional on observed model seeds.
+- Extended test-set analyses are retrospective and exploratory.
+- Test outcomes must not be used for subsequent model selection.
+- Reconstructed scores must be checked against replay parity results before being attributed to the original models.
+- Case-level causal explanations require supporting evidence.
+- The original evaluation is restricted to warm-start recommendation.
+- Large candidate-score matrices may be preserved separately from GitHub.
+
+### Assignment Coverage
+
+Section 7.2: Method Comparison - Does Data Processing Help?
+
+Section 8.2: Case Study and Error Analysis
